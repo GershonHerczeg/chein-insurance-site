@@ -654,6 +654,28 @@ def build_definitions():
     page("definitions.html", "Insurance Definitions", "A plain-English glossary of common insurance terms from A to Z.", body)
 
 
+def build_logo_options():
+    body = page_head("Logo options", "Two versions of the logo.",
+                     "Option A is the current logo. Option B keeps the same eagle and lettering, recolored to the site's teal and orange.")
+    def opt(letter, name, img, note, param):
+        return f"""
+<div class="logo-opt">
+  <p class="eyebrow">Option {letter} &middot; {name}</p>
+  <div class="logo-stage light"><img src="assets/img/{img}" alt="Chein Insurance logo, option {letter}"></div>
+  <div class="logo-stage header-mock"><img src="assets/img/{img}" alt=""><span>Personal &nbsp; Business &nbsp; Claims</span><span class="btn btn-teal btn-sm">Pay my bill</span></div>
+  <p>{note}</p>
+  <a class="btn btn-orange" href="index.html?logo={param}">View the site with Option {letter}</a>
+</div>"""
+    body += f"""
+<section class="section tight">
+  <div class="wrap logo-grid">
+    {opt("A", "Current", "logo.png", "Original blue colors, as on chein-insurance.com today.", "original")}
+    {opt("B", "Teal &amp; orange", "logo-teal.png", "Eagle in teal, name in deep teal, &ldquo;Agency Inc.&rdquo; and the eagle's eye in the site's orange.", "teal")}
+  </div>
+</section>"""
+    page("logo-options.html", "Logo Options", "Compare the current Chein Insurance logo with a recolored version.", body, active="")
+
+
 def build_404():
     body = page_head("Page not found", "Sorry, we can't find that page.",
                      f'Try the <a href="index.html">home page</a> or call us at <a href="tel:{PHONE_TEL}">{PHONE}</a>.')
@@ -671,6 +693,7 @@ def main():
     build_about()
     build_pay()
     build_definitions()
+    build_logo_options()
     build_404()
     print("Built site into", ROOT)
 
