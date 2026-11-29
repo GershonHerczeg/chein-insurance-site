@@ -33,4 +33,4 @@ Styles: `assets/site.css` · Scripts: `assets/site.js` · Glossary source: `src/
 
 ## Photo credits
 
-Unsplash (free Unsplash License): Ashe Walker (home), Vanessa Krebs (auto), Mircea Solomiea (business). Wikimedia Commons: Eugene Krasnaok (hero, CC BY 4.0).
+Unsplash (free Unsplash License): Ashe Walker (home), Vanessa Krebs (auto), Harrison Wilson (business tile), Hat Trick (business banner). Wikimedia Commons: Eugene Krasnaok (hero, CC BY 4.0).

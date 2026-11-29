@@ -116,7 +116,7 @@ def footer():
   </div>
   <div class="wrap footer-base">
     <span>&copy; 2026 Chein Insurance Agency, Inc. All rights reserved.</span>
-    <span class="credits">Photos: Ashe Walker, Vanessa Krebs and Mircea Solomiea on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
+    <span class="credits">Photos: Ashe Walker, Vanessa Krebs, Harrison Wilson and Hat Trick on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
   </div>
 </footer>
 <script src="assets/site.js"></script>"""
@@ -283,7 +283,7 @@ def build_home():
       <span class="tile-link">Learn more {icon("arrow", 16)}</span>
     </a>
     <a class="tile tile-sage" href="business.html">
-      <img src="assets/img/business-shop.jpg" alt="Neighborhood flower shop with plants and a bicycle cart out front" loading="lazy">
+      <img src="assets/img/business-construction.jpg" alt="New building under construction framed by spring blossoms" loading="lazy">
       <h2>Business</h2>
       <p>General liability, BOPs, property, professional liability, workers' comp and more.</p>
       <span class="tile-link">Learn more {icon("arrow", 16)}</span>
@@ -413,7 +413,7 @@ def build_business():
     body += f"""
 <section class="section tight">
   <div class="wrap">
-    <img class="banner-img" src="assets/img/business-banner.jpg" alt="Neighborhood flower shop with plants and a bicycle cart out front">
+    <img class="banner-img" src="assets/img/business-banner.jpg" alt="Brick commercial building with golden trees out front">
     <div class="card-grid">{cards}</div>
     <div class="callout">
       <div><h2>Need a certificate for a job or a lease?</h2><p>Request a certificate of insurance, binder or evidence of coverage online.</p></div>
