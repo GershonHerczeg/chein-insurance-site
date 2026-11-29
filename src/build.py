@@ -34,6 +34,7 @@ NAV = [
     ("business.html", "Business"),
     ("claims.html", "Claims"),
     ("certificates.html", "Certificates"),
+    ("definitions.html", "Definitions"),
     ("about.html", "About"),
     ("contact.html", "Contact"),
 ]
@@ -66,7 +67,7 @@ def header(active):
         for href, label in NAV
     )
     return f"""
-<div class="preview-bar" role="note">Design preview of the new chein-insurance.com &middot; Need us now? Call <a href="tel:{PHONE_TEL}">{PHONE}</a></div>
+<div class="preview-bar" role="note">Phone: <a href="tel:{PHONE_TEL}">{PHONE}</a> &nbsp;&middot;&nbsp; Email: <a href="mailto:{EMAIL}">{EMAIL}</a></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html" aria-label="Chein Insurance Agency, Inc. home">
@@ -76,7 +77,7 @@ def header(active):
     <nav id="site-nav" class="site-nav" aria-label="Main">
       {links}
       <a class="nav-phone" href="tel:{PHONE_TEL}">{icon("phone", 16)} {PHONE}</a>
-      <a class="btn btn-teal btn-sm" href="pay.html">Pay my bill</a>
+      <a class="btn btn-teal btn-sm" href="pay.html">Pay Online</a>
     </nav>
   </div>
 </header>"""
@@ -88,34 +89,38 @@ def footer():
   <div class="wrap footer-grid">
     <div>
       <img class="footer-logo" src="assets/img/logo.png" alt="Chein Insurance Agency, Inc." width="170" height="34">
-      <p>Independent insurance brokerage serving Brooklyn families and businesses for over 15 years.</p>
+      <p>Your trusted full service insurance brokerage firm.</p>
     </div>
     <div>
-      <h3>Visit or call</h3>
+      <h3>Contact</h3>
       <p><a href="{MAPS_URL}" target="_blank" rel="noopener">{STREET}<br>{CITY}</a></p>
-      <p><a href="tel:{PHONE_TEL}">{PHONE}</a><br><a href="mailto:{EMAIL}">{EMAIL}</a></p>
+      <p><a href="mailto:{EMAIL}">{EMAIL}</a><br>Phone: <a href="tel:{PHONE_TEL}">{PHONE}</a></p>
     </div>
     <div>
-      <h3>Insurance</h3>
+      <h3>Products</h3>
       <ul>
-        <li><a href="personal.html">Personal insurance</a></li>
+        <li><a href="personal.html#life">Life insurance</a></li>
+        <li><a href="personal.html#home">Home insurance</a></li>
+        <li><a href="personal.html#auto">Car insurance</a></li>
         <li><a href="business.html">Business insurance</a></li>
-        <li><a href="quote.html">Get a quote</a></li>
-        <li><a href="definitions.html">Insurance definitions</a></li>
+        <li><a href="quote.html">Investment insurance</a></li>
       </ul>
     </div>
     <div>
-      <h3>Clients</h3>
+      <h3>Company</h3>
       <ul>
-        <li><a href="pay.html">Pay online</a></li>
-        <li><a href="claims.html">Report a claim</a></li>
-        <li><a href="certificates.html">Certificates, binders &amp; evidence</a></li>
-        <li><a href="contact.html">Contact us</a></li>
+        <li><a href="index.html">Home</a></li>
+        <li><a href="claims.html">Claims</a></li>
+        <li><a href="certificates.html">Certificates/Binders/Evidence</a></li>
+        <li><a href="about.html">About Us</a></li>
+        <li><a href="definitions.html">Insurance Definitions</a></li>
+        <li><a href="contact.html">Contact Us</a></li>
+        <li><a href="pay.html">Pay Online</a></li>
       </ul>
     </div>
   </div>
   <div class="wrap footer-base">
-    <span>&copy; 2026 Chein Insurance Agency, Inc. All rights reserved.</span>
+    <span>Copyright 2026 Chein Insurance Agency, Inc. All rights reserved.</span>
     <span class="credits">Photos: Ashe Walker, Vanessa Krebs, Harrison Wilson and Hat Trick on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
   </div>
 </footer>
@@ -160,7 +165,7 @@ def page_head(eyebrow, h1, lede):
   <div class="wrap narrow">
     <span class="pill">{eyebrow}</span>
     <h1>{h1}</h1>
-    <p class="lede">{lede}</p>
+    {f'<p class="lede">{lede}</p>' if lede else ''}
   </div>
 </section>"""
 
@@ -192,7 +197,7 @@ def form(form_id, fields_html, submit_label):
   <div class="form-grid">{fields_html}</div>
   <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn btn-orange" type="submit">{submit_label}</button>
-  <p class="form-note">Fields marked <span class="req">*</span> are required. We reply within one business day.</p>
+  <p class="form-note">Fields marked <span class="req">*</span> are required.</p>
   <div class="form-done" role="status" hidden>
     {icon("check", 22)}
     <div><strong>Thanks, we have your request.</strong><br>
@@ -201,23 +206,27 @@ def form(form_id, fields_html, submit_label):
 </form>"""
 
 
-def contact_card():
-    return f"""
-<aside class="side-card">
-  <h2>Prefer to talk?</h2>
-  <p>Call during business hours and you'll reach someone at our Brooklyn office.</p>
-  <ul class="contact-list">
-    <li>{icon("phone")}<a href="tel:{PHONE_TEL}">{PHONE}</a></li>
-    <li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
-    <li>{icon("pin")}<a href="{MAPS_URL}" target="_blank" rel="noopener">{STREET}<br>{CITY}</a></li>
-  </ul>
-</aside>"""
-
-
 TESTIMONIALS = [
     ("Thank you, Pinchus, for your professionalism and utmost attention. While many companies have forgotten what customer service is all about, Chein Insurance certainly has not.", "David Banks"),
-    ("Chein Insurance is great for a small business like ours. We have used your fine service for several years now and found it to be perfect for our needs: reliable, professional, and user-friendly. Thank you!", "Alison Dunham"),
-    ("I find Chein Insurance to be user-friendly and professional. They are very comfortable to work with.", "Michael D. Miller"),
+    ("Chein Insurance is great for a small business like ours. We have used your fine service for several years now and we found it to be perfect for our needs; reliable, professional, and user-friendly. Thank you!", "Alison Dunham"),
+    ("I find the Chein Insurance company to be user-friendly and professional. They are very comfortable to work with.", "Michael D. Miller"),
+]
+
+# Home page slides from the current site (Home text corrected: it said "business home insurance" / "commercial insurance quotes").
+SLIDES = [
+    ("tile-teal", "personal.html#home", "home-brownstones.jpg", "Tree-lined Brooklyn brownstone block in spring", "Home Insurance",
+     "With over 15 years of experience and more than 30 types of home insurance coverages, we can help you customize your insurance quotes with exactly what you need, when you need it."),
+    ("tile-sage", "business.html", "business-construction.jpg", "New building under construction framed by spring blossoms", "Business Insurance",
+     "Protect your business with customized coverage from basic general liability to full BOPs with property, professional liability, workers' comp and more."),
+    ("tile-sand", "personal.html#auto", "auto-drive.jpg", "Hand on a steering wheel in warm evening light", "Auto insurance needs",
+     "We specialize in auto insurance. We compare a network of insurance companies to get your lowest rate."),
+]
+
+FEATURES = [
+    ("Commercial and Personal", "All Forms of Commercial and Personal Insurance."),
+    ("Exceptional Customer Service", "We're known for our dedicated exceptional customer service."),
+    ("Knowledgeable advice", "Experienced and Knowledgeable advice in all forms of coverage."),
+    ("Competitive Rates", "We work tirelessly to find you the best possible rates."),
 ]
 
 CARRIERS = [
@@ -249,45 +258,38 @@ def build_home():
         f'<figure class="quote"><blockquote>&ldquo;{q}&rdquo;</blockquote><figcaption>{who}</figcaption></figure>'
         for q, who in TESTIMONIALS
     )
+    tiles = "".join(
+        f"""
+    <a class="tile {cls}" href="{href}">
+      <img src="assets/img/{img}" alt="{alt}" loading="lazy">
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <span class="tile-link">Get a quote {icon("arrow", 16)}</span>
+    </a>"""
+        for cls, href, img, alt, title, text in SLIDES
+    )
+    features = "".join(f"<li><strong>{t}</strong><span>{d}</span></li>" for t, d in FEATURES)
     body = f"""
 <section class="hero">
   <div class="wrap center-text">
-    <span class="pill">Your Brooklyn neighbors for over 15 years</span>
-    <h1>Good coverage starts with a good conversation.</h1>
-    <p class="lede">We're an independent agency. We shop leading carriers for your home, car and business, then stay with you when it matters.</p>
+    <span class="pill">All Forms of Commercial and Personal Insurance</span>
+    <h1>Welcome to Chein Insurance Agency, Inc.</h1>
+    <p class="lede">Your trusted full service insurance brokerage firm.</p>
     <div class="btn-row center">
-      <a class="btn btn-orange" href="quote.html">Start a quote</a>
+      <a class="btn btn-orange" href="quote.html">Get a quote</a>
       <a class="btn btn-ghost" href="tel:{PHONE_TEL}">{icon("phone", 18)} {PHONE}</a>
     </div>
   </div>
   <div class="wrap">
     <div class="hero-photo">
       <img src="assets/img/hero-dumbo.jpg" alt="Brooklyn street with the Manhattan Bridge in view" width="1067" height="1600">
-      <div class="hero-badge"><strong>Local, independent, here.</strong><span>Visit us at {STREET}, Brooklyn.</span></div>
+      <div class="hero-badge"><strong>Chein Insurance Agency, Inc.</strong><span>{STREET}, {CITY}</span></div>
     </div>
   </div>
 </section>
 
 <section class="section tight">
-  <div class="wrap tiles">
-    <a class="tile tile-teal" href="personal.html#home">
-      <img src="assets/img/home-brownstones.jpg" alt="Tree-lined Brooklyn brownstone block in spring" loading="lazy">
-      <h2>Home</h2>
-      <p>Homeowners, condo, renters and landlord policies.</p>
-      <span class="tile-link">Learn more {icon("arrow", 16)}</span>
-    </a>
-    <a class="tile tile-sand" href="personal.html#auto">
-      <img src="assets/img/auto-drive.jpg" alt="Hand on a steering wheel in warm evening light" loading="lazy">
-      <h2>Auto</h2>
-      <p>We compare a network of insurance companies to get you the lowest rate.</p>
-      <span class="tile-link">Learn more {icon("arrow", 16)}</span>
-    </a>
-    <a class="tile tile-sage" href="business.html">
-      <img src="assets/img/business-construction.jpg" alt="New building under construction framed by spring blossoms" loading="lazy">
-      <h2>Business</h2>
-      <p>General liability, BOPs, property, professional liability, workers' comp and more.</p>
-      <span class="tile-link">Learn more {icon("arrow", 16)}</span>
-    </a>
+  <div class="wrap tiles">{tiles}
   </div>
 </section>
 
@@ -296,12 +298,12 @@ def build_home():
     <div class="client-bar">
       <div>
         <h2>Already a client?</h2>
-        <p>Everything you need, without waiting on hold.</p>
+        <p>Pay online, report a claim or request a certificate.</p>
       </div>
       <div class="client-actions">
-        <a class="chip" href="pay.html">{icon("card", 18)} Pay a bill</a>
+        <a class="chip" href="pay.html">{icon("card", 18)} Pay online</a>
         <a class="chip" href="claims.html">{icon("alert", 18)} Report a claim</a>
-        <a class="chip" href="certificates.html">{icon("doc", 18)} Get a certificate</a>
+        <a class="chip" href="certificates.html">{icon("doc", 18)} Certificates/Binders/Evidence</a>
       </div>
     </div>
   </div>
@@ -310,15 +312,10 @@ def build_home():
 <section class="section">
   <div class="wrap why">
     <div>
-      <p class="eyebrow">Why Chein</p>
-      <h2 class="h2">A full-service brokerage that works for you, not the insurance company.</h2>
+      <p class="eyebrow">Chein Insurance Agency, Inc.</p>
+      <h2 class="h2">Your trusted full service insurance brokerage firm.</h2>
     </div>
-    <ul class="why-list">
-      <li><strong>Commercial and personal</strong><span>All forms of commercial and personal insurance under one roof.</span></li>
-      <li><strong>Exceptional service</strong><span>We're known for dedicated, personal customer service.</span></li>
-      <li><strong>Knowledgeable advice</strong><span>Experienced guidance on every type of coverage.</span></li>
-      <li><strong>Competitive rates</strong><span>We work tirelessly to find you the best possible rate.</span></li>
-    </ul>
+    <ul class="why-list">{features}</ul>
   </div>
 </section>
 
@@ -335,245 +332,193 @@ def build_home():
   <div class="wrap">
     <div class="hello">
       <div class="hello-copy">
-        <h2 class="h2">Say hello.</h2>
-        <p>Questions, quotes or a policy review. We reply within one business day.</p>
+        <h2 class="h2">Contact Us</h2>
         <ul class="contact-list">
-          <li>{icon("pin")}<a href="{MAPS_URL}" target="_blank" rel="noopener">{STREET}<br>{CITY}</a></li>
+          <li>{icon("pin")}<a href="{MAPS_URL}" target="_blank" rel="noopener">Chein Insurance Agency, Inc.<br>{STREET}<br>{CITY}</a></li>
           <li>{icon("phone")}<a href="tel:{PHONE_TEL}">{PHONE}</a></li>
           <li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
         </ul>
       </div>
-      {form("home-contact",
-            field("Your name", "name", required=True, autocomplete="name")
-            + field("Phone", "phone", "tel", required=True, autocomplete="tel")
-            + field("Email", "email", "email", autocomplete="email", full=True)
-            + field("How can we help?", "message", "textarea", required=True, full=True),
-            "Send message")}
+      {contact_form("home-contact")}
     </div>
   </div>
 </section>"""
-    page("index.html", "Chein Insurance Agency, Inc. | Independent Insurance Broker in Brooklyn, NY",
-         "Independent Brooklyn insurance agency for home, auto, life and business coverage. We compare leading carriers to find the right policy at the right rate.",
+    page("index.html", "Chein Insurance - Personal and business insurance",
+         "Chein Insurance Agency, Inc. is a full service insurance brokerage firm in Brooklyn, NY offering all forms of commercial and personal insurance.",
          body)
 
 
-def coverage_block(anchor, title, intro, items, img=None, alt=""):
-    lis = "".join(f"<li>{icon('check', 18)}<span><strong>{n}</strong> {d}</span></li>" for n, d in items)
+def address_card(title="Address"):
+    return f"""
+<aside class="side-card">
+  <h2>{title}</h2>
+  <ul class="contact-list">
+    <li>{icon("pin")}<a href="{MAPS_URL}" target="_blank" rel="noopener">Chein Insurance Agency, Inc.<br>{STREET}<br>{CITY}</a></li>
+    <li>{icon("phone")}<a href="tel:{PHONE_TEL}">{PHONE}</a></li>
+    <li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
+  </ul>
+</aside>"""
+
+
+def contact_form(form_id):
+    fields = (field("Contact name", "name", required=True, autocomplete="name")
+              + field("Phone", "phone", "tel", autocomplete="tel")
+              + field("Contact email", "email", "email", required=True, autocomplete="email", full=True)
+              + field("Message", "message", "textarea", required=True, full=True))
+    return form(form_id, fields, "Send message")
+
+
+def coverage_block(anchor, title, text, img=None, alt=""):
     media = f'<img class="cov-img" src="{img}" alt="{alt}" loading="lazy">' if img else ""
     return f"""
 <section class="cov" id="{anchor}">
   <div class="cov-text">
     <h2 class="h2">{title}</h2>
-    <p>{intro}</p>
-    <ul class="checks">{lis}</ul>
-    <a class="btn btn-orange" href="quote.html">Get a {title.lower()} quote</a>
+    <p>{text}</p>
+    <a class="btn btn-orange" href="quote.html">Get a quote</a>
   </div>
   {media}
 </section>"""
 
 
 def build_personal():
-    body = page_head("Personal insurance", "Protect your home, car and family.",
-                     "As independent brokers we compare multiple insurance companies, so you get coverage that fits your needs and a rate that fits your budget.")
+    body = page_head("Personal insurance", "Personal Insurance", "All Forms of Commercial and Personal Insurance.")
     body += '<div class="wrap stack">'
-    body += coverage_block("home", "Home insurance",
-                           "Coverage for the place you live or the property you rent out.",
-                           [("Homeowners", "for the house, your belongings and your liability."),
-                            ("Condo", "for your unit, improvements and personal property."),
-                            ("Renters", "for your belongings and personal liability."),
-                            ("Landlord", "for one- to four-family buildings you rent to others.")],
-                           "assets/img/home-brownstones.jpg", "Tree-lined Brooklyn brownstone block in spring")
-    body += coverage_block("auto", "Auto insurance",
-                           "We specialize in auto insurance. We compare a network of insurance companies to get you the lowest rate.",
-                           [("Liability and no-fault", "coverage required in New York State."),
-                            ("Collision and comprehensive", "for damage to your own car."),
-                            ("Multi-car and bundled policies", "that can lower what you pay.")],
-                           "assets/img/auto-drive.jpg", "Hand on a steering wheel in warm evening light")
-    body += coverage_block("life", "Life insurance",
-                           "Make sure the people who depend on you are taken care of.",
-                           [("Term life", "for a set number of years at an affordable rate."),
-                            ("Permanent life", "for lifelong protection.")])
+    home = SLIDES[0]
+    auto = SLIDES[2]
+    body += coverage_block("home", "Home Insurance", home[5], "assets/img/home-brownstones.jpg", home[3])
+    body += coverage_block("auto", "Auto insurance needs", auto[5], "assets/img/auto-drive.jpg", auto[3])
+    body += coverage_block("life", "Life Insurance", "Coverage to fit your individual needs.")
     body += "</div>"
-    page("personal.html", "Personal Insurance: Home, Auto & Life",
-         "Homeowners, condo, renters, landlord, auto and life insurance in Brooklyn, compared across leading carriers.", body)
+    page("personal.html", "Personal Insurance", "Home, auto and life insurance from Chein Insurance Agency, Inc. in Brooklyn, NY.", body)
 
 
 def build_business():
-    body = page_head("Business insurance", "Coverage built around your business.",
-                     "Protect your business with customized coverage, from basic general liability to full business owner's policies with property, professional liability, workers' comp and more.")
-    items = [
-        ("General liability", "Covers injuries and property damage to others caused by your business."),
-        ("Business owner's policy (BOP)", "Packages property and liability coverage for small and mid-size businesses."),
-        ("Commercial property", "Protects your building, equipment, inventory and furniture."),
-        ("Professional liability", "Covers claims of errors or negligence in the services you provide."),
-        ("Workers' compensation", "Required in New York for most employers; covers employee injuries on the job."),
-        ("Commercial auto", "Covers vehicles your business owns or uses."),
-    ]
-    cards = "".join(f'<div class="card"><h3>{n}</h3><p>{d}</p></div>' for n, d in items)
+    biz = SLIDES[1]
+    body = page_head("Business insurance", "Business Insurance", biz[5])
+    chips = "".join(f'<li>{icon("check", 18)}<span>{c}</span></li>' for c in
+                    ["General liability", "BOPs (business owner's policies)", "Property", "Professional liability", "Workers' comp"])
     body += f"""
 <section class="section tight">
   <div class="wrap">
     <img class="banner-img" src="assets/img/business-banner.jpg" alt="Brick commercial building with golden trees out front">
-    <div class="card-grid">{cards}</div>
-    <div class="callout">
-      <div><h2>Need a certificate for a job or a lease?</h2><p>Request a certificate of insurance, binder or evidence of coverage online.</p></div>
-      <a class="btn btn-teal" href="certificates.html">Request a certificate</a>
+    <div class="cov">
+      <div class="cov-text">
+        <h2 class="h2">Customized coverage</h2>
+        <ul class="checks">{chips}</ul>
+        <a class="btn btn-orange" href="quote.html">Get a quote</a>
+      </div>
+      <div class="callout" style="margin:0">
+        <div><h2>Certificates/Binders/Evidence</h2><p>Certificates, Binders &amp; Evidence Request Form.</p></div>
+        <a class="btn btn-teal" href="certificates.html">Request Form</a>
+      </div>
     </div>
-    <div class="center"><a class="btn btn-orange" href="quote.html">Get a business quote</a></div>
   </div>
 </section>"""
     page("business.html", "Business Insurance",
-         "General liability, BOPs, commercial property, professional liability and workers' compensation for Brooklyn businesses.", body)
+         "Business insurance from Chein Insurance Agency: general liability, BOPs, property, professional liability, workers' comp and more.", body)
 
 
 def two_col(form_html, aside_html):
     return f'<section class="section tight"><div class="wrap two-col">{form_html}{aside_html}</div></section>'
 
 
+def person_fields():
+    return (field("Name", "name", required=True, autocomplete="name", placeholder="Add your full name")
+            + field("Named insured", "named_insured", required=True)
+            + field("Phone number", "phone", "tel", required=True, autocomplete="tel")
+            + field("Mobile phone", "mobile", "tel", autocomplete="tel")
+            + field("Email", "email", "email", required=True, autocomplete="email", full=True)
+            + field("Address", "address", autocomplete="address-line1", full=True)
+            + field("Address line 2", "address2", autocomplete="address-line2", full=True)
+            + field("City", "city", autocomplete="address-level2")
+            + field("State", "state", autocomplete="address-level1")
+            + field("Zip", "zip", autocomplete="postal-code"))
+
+
 def build_claims():
-    body = page_head("Claims", "Report a claim.",
-                     "Tell us what happened and we'll guide you through the next steps with your insurance company.")
-    fields = (field("Your full name", "name", required=True, autocomplete="name")
-              + field("Named insured", "named_insured", required=True, placeholder="Name on the policy")
-              + field("Phone", "phone", "tel", required=True, autocomplete="tel")
-              + field("Mobile phone", "mobile", "tel", autocomplete="tel")
-              + field("Email", "email", "email", required=True, autocomplete="email", full=True)
-              + field("Policy number", "policy", placeholder="If you have it")
-              + field("Date of loss", "date_of_loss", "date")
-              + field("Street address", "address", autocomplete="street-address", full=True)
-              + field("City", "city", autocomplete="address-level2")
-              + field("State", "state", autocomplete="address-level1")
-              + field("ZIP", "zip", autocomplete="postal-code")
-              + field("What happened?", "notes", "textarea", required=True, full=True))
-    aside = f"""
-<aside class="side-card">
-  <h2>In an emergency</h2>
-  <p>If anyone is hurt or in danger, call <strong>911</strong> first.</p>
-  <h3>Then</h3>
-  <ol class="steps">
-    <li>Make sure everyone is safe and prevent further damage if you can.</li>
-    <li>Take photos and write down names, phone numbers and plate numbers.</li>
-    <li>Send us this form or call <a href="tel:{PHONE_TEL}">{PHONE}</a>.</li>
-  </ol>
-</aside>"""
-    body += two_col(form("claim-form", fields, "Submit claim"), aside)
-    page("claims.html", "Report a Claim", "Report an insurance claim to Chein Insurance Agency and get help with next steps.", body)
+    body = page_head("Claim Form", "Report a Claim", "")
+    fields = person_fields() + field("Notes", "notes", "textarea", full=True, placeholder="Add any additional information")
+    body += two_col(form("claim-form", fields, "Submit"), address_card())
+    page("claims.html", "Report a Claim", "Report an insurance claim to Chein Insurance Agency, Inc.", body)
 
 
 def build_certificates():
-    body = page_head("Certificates, binders & evidence", "Request proof of insurance.",
-                     "Need a certificate of insurance (COI), binder or evidence of property insurance? Send the details and we'll prepare it.")
-    checks = ["Certificate holder", "Additional insured", "Evidence of property insurance", "Binder", "Mortgagee", "Loss payee", "Other"]
+    body = page_head("Request Form", "Certificates, Binders &amp; Evidence Request Form", "")
+    checks = ["Certificate holder", "Evidence", "Binder", "Mortgagee", "Loss payee", "Other", "Additional insured"]
     check_html = "".join(
         f'<label class="check"><input type="checkbox" name="request_type" value="{c}"> {c}</label>' for c in checks
     )
-    fields = (field("Your full name", "name", required=True, autocomplete="name")
-              + field("Named insured", "named_insured", required=True, placeholder="Name on the policy")
-              + field("Phone", "phone", "tel", required=True, autocomplete="tel")
-              + field("Mobile phone", "mobile", "tel", autocomplete="tel")
-              + field("Email", "email", "email", required=True, autocomplete="email", full=True)
-              + f'<fieldset class="full"><legend class="lbl">What do you need? <span class="opt">(check all that apply)</span></legend><div class="checks-grid">{check_html}</div></fieldset>'
-              + field("Certificate holder / company name", "holder", full=True)
-              + field("Holder street address", "address", full=True)
-              + field("City", "city")
-              + field("State", "state")
-              + field("ZIP", "zip")
-              + field("Notes", "notes", "textarea", full=True, placeholder="Project, lease or loan details, wording required, due date"))
-    aside = """
-<aside class="side-card">
-  <h2>Good to know</h2>
-  <ul class="plain">
-    <li><strong>Certificate of insurance (COI):</strong> shows a third party, like a landlord or general contractor, that you carry coverage.</li>
-    <li><strong>Binder:</strong> temporary proof of coverage until the policy is issued.</li>
-    <li><strong>Evidence of property insurance:</strong> usually requested by a mortgage lender.</li>
-  </ul>
-  <p><a href="definitions.html">More insurance definitions &rarr;</a></p>
-</aside>"""
-    body += two_col(form("cert-form", fields, "Send request"), aside)
+    fields = (person_fields()
+              + f'<fieldset class="full"><legend class="lbl">Check if applicable</legend><div class="checks-grid">{check_html}</div></fieldset>'
+              + field("Notes", "notes", "textarea", full=True, placeholder="Add any additional information"))
+    body += two_col(form("cert-form", fields, "Submit"), address_card())
     page("certificates.html", "Certificates, Binders & Evidence",
-         "Request a certificate of insurance, binder or evidence of property insurance from Chein Insurance Agency.", body)
+         "Certificates, Binders & Evidence Request Form for Chein Insurance Agency, Inc. clients.", body)
 
 
 def build_quote():
-    body = page_head("Get a quote", "Tell us what you'd like to cover.",
-                     "We'll compare carriers and get back to you within one business day.")
-    fields = (select("Type of insurance", "type", ["Home", "Auto", "Life", "Business", "Other"], full=True)
-              + field("Your name", "name", required=True, autocomplete="name")
-              + field("Phone", "phone", "tel", required=True, autocomplete="tel")
-              + field("Email", "email", "email", required=True, autocomplete="email", full=True)
-              + field("Tell us a little more", "message", "textarea", full=True,
-                      placeholder="Current carrier, renewal date, what you'd like covered"))
-    body += two_col(form("quote-form", fields, "Request my quote"), contact_card())
-    page("quote.html", "Get a Quote", "Request a home, auto, life or business insurance quote from Chein Insurance Agency in Brooklyn.", body)
+    body = page_head("Quote Request", "Quote Request", "")
+    fields = (select("Quote type", "type", ["Life insurance", "Home insurance", "Car insurance", "Business insurance"], full=True)
+              + field("Contact name", "name", required=True, autocomplete="name")
+              + field("Phone", "phone", "tel", autocomplete="tel")
+              + field("Contact email", "email", "email", required=True, autocomplete="email", full=True)
+              + field("Message", "message", "textarea", full=True))
+    body += two_col(form("quote-form", fields, "Submit"), address_card())
+    page("quote.html", "Quote Request", "Request a life, home, car or business insurance quote from Chein Insurance Agency, Inc.", body)
 
 
 def build_contact():
-    body = page_head("Contact", "We're here to help.",
-                     "Call, email, stop by the office or send a message below.")
-    fields = (field("Your name", "name", required=True, autocomplete="name")
-              + field("Phone", "phone", "tel", autocomplete="tel")
-              + field("Email", "email", "email", required=True, autocomplete="email", full=True)
-              + select("Type of insurance", "type", ["Home", "Auto", "Life", "Business", "Billing or payment", "Other"], required=False, full=True)
-              + field("Message", "message", "textarea", required=True, full=True))
-    aside = f"""
-<aside class="side-card">
-  <h2>Chein Insurance Agency, Inc.</h2>
-  <ul class="contact-list">
-    <li>{icon("pin")}<a href="{MAPS_URL}" target="_blank" rel="noopener">{STREET}<br>{CITY}</a></li>
-    <li>{icon("phone")}<a href="tel:{PHONE_TEL}">{PHONE}</a></li>
-    <li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
-  </ul>
-  <a class="btn btn-ghost btn-block" href="{MAPS_URL}" target="_blank" rel="noopener">Get directions</a>
-</aside>"""
-    body += two_col(form("contact-form", fields, "Send message"), aside)
-    page("contact.html", "Contact Us", f"Contact Chein Insurance Agency at {STREET}, {CITY}. Call {PHONE} or email {EMAIL}.", body)
+    body = page_head("Contact", "Contact Us", "")
+    body += two_col(contact_form("contact-form"), address_card())
+    page("contact.html", "Contact Us", f"Contact Chein Insurance Agency, Inc. at {STREET}, {CITY}. Phone {PHONE}, email {EMAIL}.", body)
 
 
 def build_about():
-    body = page_head("About us", "An agency you know and trust.",
-                     "When it comes to choosing an insurance broker, it's important to have someone you know and trust to guide you.")
+    body = page_head("About Us", "About Chein Insurance Agency", "")
+    offers = "".join(f"<li>{o}</li>" for o in [
+        "All Forms of Commercial and Personal Insurance.",
+        "Access to a wide array of Insurance Companies.",
+        "Coverage to fit your individual needs.",
+        "Experienced and Knowledgeable advice in all forms of coverage.",
+    ])
     body += f"""
 <section class="section tight">
   <div class="wrap two-col about">
     <div class="prose">
-      <p>As an independent insurance brokerage, Chein Insurance Agency is committed to providing corporate and personal clients alike with a complete range of commercial and personal insurance products, together with the highest level of friendly, professional customer service, to help you choose the coverage that best suits your needs.</p>
+      <p>When it comes to choosing an insurance brokerage firm, it's important to have someone you know and trust to guide you. As an independent insurance brokerage firm, we are committed to providing corporate and personal clients alike with a complete array of commercial and personal insurance products coupled with the highest level of friendly and professional customer service to help you decide on the most appropriate coverage to suit your needs.</p>
+      <h2>At Chein Insurance Agency we offer:</h2>
+      <ol class="numbered">{offers}</ol>
       <h2>Established and reliable</h2>
-      <p>We are independent insurance brokers, which means we work for you, not for the insurance company. Chein Insurance Agency prides itself on the individual, personal attention we give each client, so you get brokerage service you can trust and value. No matter what type of insurance you need, we understand the challenges you face and have the expertise to help you find the right plan.</p>
-      <h2>What we offer</h2>
-      <ol class="numbered">
-        <li>All forms of commercial and personal insurance.</li>
-        <li>Access to a wide range of insurance companies.</li>
-        <li>Coverage that fits your individual needs.</li>
-        <li>Experienced, knowledgeable advice on every type of coverage.</li>
-      </ol>
+      <p>We are independent insurance brokers, which means we work for you, not for the insurance company! Chein Insurance Agency prides itself on the individualized, personal attention we give each of our clients, affording you brokerage service you trust and value. No matter what type of insurance you need, we understand the challenges you face and with great expertise we can help you obtain the right insurance plan to meet your individual needs.</p>
     </div>
     <aside class="side-card">
+      <h2>Our Team</h2>
       <div class="person">
         <div class="avatar" aria-hidden="true">PC</div>
-        <div><strong>Pinchus Chein</strong><span>President &amp; CEO</span></div>
+        <div><strong>Pinchus Chein</strong><span>President / CEO</span></div>
       </div>
-      <p>Over 15 years of personal service to Brooklyn families and businesses.</p>
-      <a class="btn btn-orange btn-block" href="quote.html">Start a quote</a>
+      <a class="btn btn-orange btn-block" href="quote.html">Get a quote</a>
       <a class="btn btn-ghost btn-block" href="tel:{PHONE_TEL}">{icon("phone", 18)} {PHONE}</a>
     </aside>
   </div>
 </section>
 {carriers_strip()}"""
-    page("about.html", "About Us", "Chein Insurance Agency is an independent Brooklyn insurance brokerage led by Pinchus Chein, serving clients for over 15 years.", body)
+    page("about.html", "About Us", "About Chein Insurance Agency, Inc., an independent insurance brokerage firm in Brooklyn, NY.", body)
 
 
 def build_pay():
-    body = page_head("Pay online", "Pay your bill securely.",
-                     "Payments are processed by ePayPolicy, our secure payment partner. You'll leave this site to complete your payment.")
+    body = page_head("Pay Online", "Pay Online",
+                     "Payments are processed securely by ePayPolicy. You'll leave this site to complete your payment.")
     body += f"""
 <section class="section tight">
   <div class="wrap two-col">
     <div class="pay-card">
       <div class="pay-icon">{icon("lock", 28)}</div>
-      <h2>Ready to pay?</h2>
-      <p>Click below to open Chein Insurance Agency's secure ePayPolicy page.</p>
-      <a class="btn btn-orange btn-lg" href="{PAY_URL}" target="_blank" rel="noopener">Pay my bill {icon("arrow", 18)}</a>
-      <p class="small">Opens chein-insurance.epaypolicy.com in a new tab. Your card or bank details are never stored on this website.</p>
+      <h2>Pay my bill</h2>
+      <p>Opens Chein Insurance Agency's secure ePayPolicy page in a new tab.</p>
+      <a class="btn btn-orange btn-lg" href="{PAY_URL}" target="_blank" rel="noopener">Pay Online {icon("arrow", 18)}</a>
+      <p class="small">Your card or bank details are never stored on this website.</p>
     </div>
     <aside class="side-card">
       <h2>Have this ready</h2>
@@ -581,13 +526,13 @@ def build_pay():
         <li><strong>Your name</strong> as it appears on the policy</li>
         <li><strong>Your policy number</strong> or invoice number</li>
         <li><strong>The amount due</strong></li>
-        <li><strong>A credit/debit card or bank account</strong> (ePayPolicy shows accepted methods and any fees before you confirm)</li>
+        <li><strong>A card or bank account</strong> (ePayPolicy shows accepted payment methods before you confirm)</li>
       </ul>
       <p>Questions about your bill? Call <a href="tel:{PHONE_TEL}">{PHONE}</a>.</p>
     </aside>
   </div>
 </section>"""
-    page("pay.html", "Pay Your Bill Online", "Pay your Chein Insurance Agency bill securely online through ePayPolicy.", body)
+    page("pay.html", "Pay Online", "Pay your Chein Insurance Agency bill online through ePayPolicy.", body)
 
 
 def clean_glossary():
@@ -652,8 +597,7 @@ def build_definitions():
             for t, d in terms if t[0] == l
         )
         groups.append(f'<section class="letter-group" id="letter-{l}"><h2>{l}</h2><dl>{rows}</dl></section>')
-    body = page_head("Insurance definitions", "Insurance terms, in plain English.",
-                     f"{len(terms)} common insurance terms from A to Z. Can't find what you're looking for? Ask us.")
+    body = page_head("A-Z Index", "Insurance Definitions", "")
     body += f"""
 <section class="section tight">
   <div class="wrap">
