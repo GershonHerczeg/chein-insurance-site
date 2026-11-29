@@ -28,4 +28,4 @@ Styles: `assets/site.css` · Scripts: `assets/site.js` · Glossary source: `src/
 
 ## Photo credits
 
-Wikimedia Commons: Eugene Krasnaok (CC BY 4.0), Beyond My Ken (CC BY-SA 4.0), Mike G (CC BY 2.0). Final imagery to be chosen with the client.
+Unsplash (free Unsplash License): Ashe Walker (home), Vanessa Krebs (auto), Vitaly Gariev (business). Wikimedia Commons: Eugene Krasnaok (hero, CC BY 4.0).

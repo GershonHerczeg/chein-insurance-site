@@ -106,7 +106,7 @@ def footer():
   </div>
   <div class="wrap footer-base">
     <span>&copy; 2026 Chein Insurance Agency, Inc. All rights reserved.</span>
-    <span class="credits">Photos: Eugene Krasnaok (CC BY 4.0), Beyond My Ken (CC BY-SA 4.0), Mike G (CC BY 2.0), via Wikimedia Commons.</span>
+    <span class="credits">Photos: Ashe Walker, Vanessa Krebs and Vitaly Gariev on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
   </div>
 </footer>
 <script src="assets/site.js"></script>"""
@@ -257,19 +257,19 @@ def build_home():
 <section class="section tight">
   <div class="wrap tiles">
     <a class="tile tile-teal" href="personal.html#home">
-      <img src="assets/img/home-kane-street.jpg" alt="Row of Brooklyn brownstone houses" loading="lazy">
+      <img src="assets/img/home-brownstones.jpg" alt="Tree-lined Brooklyn brownstone block in spring" loading="lazy">
       <h2>Home</h2>
       <p>Homeowners, condo, renters and landlord policies.</p>
       <span class="tile-link">Learn more {icon("arrow", 16)}</span>
     </a>
     <a class="tile tile-sand" href="personal.html#auto">
-      <img src="assets/img/auto-brooklyn.jpg" alt="Car on a Brooklyn street" loading="lazy">
+      <img src="assets/img/auto-drive.jpg" alt="Hand on a steering wheel in warm evening light" loading="lazy">
       <h2>Auto</h2>
       <p>We compare a network of insurance companies to get you the lowest rate.</p>
       <span class="tile-link">Learn more {icon("arrow", 16)}</span>
     </a>
     <a class="tile tile-sage" href="business.html">
-      <div class="tile-art">{icon("store", 64)}</div>
+      <img src="assets/img/business-owners.jpg" alt="Two smiling café owners standing behind their counter" loading="lazy">
       <h2>Business</h2>
       <p>General liability, BOPs, property, professional liability, workers' comp and more.</p>
       <span class="tile-link">Learn more {icon("arrow", 16)}</span>
@@ -368,13 +368,13 @@ def build_personal():
                             ("Condo", "for your unit, improvements and personal property."),
                             ("Renters", "for your belongings and personal liability."),
                             ("Landlord", "for one- to four-family buildings you rent to others.")],
-                           "assets/img/home-kane-street.jpg", "Brooklyn brownstone houses")
+                           "assets/img/home-brownstones.jpg", "Tree-lined Brooklyn brownstone block in spring")
     body += coverage_block("auto", "Auto insurance",
                            "We specialize in auto insurance. We compare a network of insurance companies to get you the lowest rate.",
                            [("Liability and no-fault", "coverage required in New York State."),
                             ("Collision and comprehensive", "for damage to your own car."),
                             ("Multi-car and bundled policies", "that can lower what you pay.")],
-                           "assets/img/auto-brooklyn.jpg", "Car on a Brooklyn street")
+                           "assets/img/auto-drive.jpg", "Hand on a steering wheel in warm evening light")
     body += coverage_block("life", "Life insurance",
                            "Make sure the people who depend on you are taken care of.",
                            [("Term life", "for a set number of years at an affordable rate."),
@@ -399,6 +399,7 @@ def build_business():
     body += f"""
 <section class="section tight">
   <div class="wrap">
+    <img class="banner-img" src="assets/img/business-banner.jpg" alt="Two smiling café owners standing behind their counter">
     <div class="card-grid">{cards}</div>
     <div class="callout">
       <div><h2>Need a certificate for a job or a lease?</h2><p>Request a certificate of insurance, binder or evidence of coverage online.</p></div>

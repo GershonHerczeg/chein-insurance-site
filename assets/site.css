@@ -194,6 +194,8 @@ p { margin: 0 0 1em; }
 .checks { list-style: none; padding: 0; margin: 0 0 24px; display: grid; gap: 10px; }
 .checks li { display: flex; gap: 10px; align-items: flex-start; }
 .checks .ic { color: var(--teal); margin-top: 3px; }
+.banner-img { width: 100%; aspect-ratio: 21 / 8; object-fit: cover; object-position: center top; border-radius: var(--radius); margin-bottom: 24px; }
+@media (max-width: 640px) { .banner-img { aspect-ratio: 4 / 3; } }
 .card-grid { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .card-grid { grid-template-columns: 1fr 1fr; } }
 @media (min-width: 960px) { .card-grid { grid-template-columns: repeat(3, 1fr); } }
