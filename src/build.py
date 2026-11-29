@@ -19,6 +19,16 @@ CITY = "Brooklyn, NY 11229"
 PAY_URL = "https://chein-insurance.epaypolicy.com"
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Chein+Insurance+Agency+1609+East+29th+Street+Brooklyn+NY+11229"
 
+# Site variants: the original logo at the repo root, the teal logo in option-b/.
+VARIANTS = [
+    {"out": ROOT, "prefix": "", "logo": "logo.png", "favicon": "favicon.png"},
+    {"out": ROOT / "option-b", "prefix": "../", "logo": "logo-teal.png", "favicon": "favicon-teal.png"},
+]
+OUT = ROOT
+PREFIX = ""
+LOGO = "logo.png"
+FAVICON = "favicon.png"
+
 NAV = [
     ("personal.html", "Personal"),
     ("business.html", "Business"),
@@ -106,7 +116,7 @@ def footer():
   </div>
   <div class="wrap footer-base">
     <span>&copy; 2026 Chein Insurance Agency, Inc. All rights reserved.</span>
-    <span class="credits">Photos: Ashe Walker, Vanessa Krebs and Vitaly Gariev on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
+    <span class="credits">Photos: Ashe Walker, Vanessa Krebs and Mircea Solomiea on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
   </div>
 </footer>
 <script src="assets/site.js"></script>"""
@@ -122,7 +132,7 @@ def page(filename, title, description, body, active=None):
 <title>{html.escape(full_title)}</title>
 <meta name="description" content="{html.escape(description)}">
 <meta name="robots" content="noindex, nofollow">
-<link rel="icon" href="assets/img/favicon.png">
+<link rel="icon" href="assets/img/{FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -137,7 +147,11 @@ def page(filename, title, description, body, active=None):
 </body>
 </html>
 """
-    (ROOT / filename).write_text(doc, encoding="utf-8")
+    doc = doc.replace("assets/img/logo.png", f"assets/img/{LOGO}")
+    if PREFIX:
+        doc = re.sub(r'(src|href)="assets/', rf'\1="{PREFIX}assets/', doc)
+    OUT.mkdir(exist_ok=True)
+    (OUT / filename).write_text(doc, encoding="utf-8")
 
 
 def page_head(eyebrow, h1, lede):
@@ -269,7 +283,7 @@ def build_home():
       <span class="tile-link">Learn more {icon("arrow", 16)}</span>
     </a>
     <a class="tile tile-sage" href="business.html">
-      <img src="assets/img/business-owners.jpg" alt="Two smiling café owners standing behind their counter" loading="lazy">
+      <img src="assets/img/business-shop.jpg" alt="Neighborhood flower shop with plants and a bicycle cart out front" loading="lazy">
       <h2>Business</h2>
       <p>General liability, BOPs, property, professional liability, workers' comp and more.</p>
       <span class="tile-link">Learn more {icon("arrow", 16)}</span>
@@ -399,7 +413,7 @@ def build_business():
     body += f"""
 <section class="section tight">
   <div class="wrap">
-    <img class="banner-img" src="assets/img/business-banner.jpg" alt="Two smiling café owners standing behind their counter">
+    <img class="banner-img" src="assets/img/business-banner.jpg" alt="Neighborhood flower shop with plants and a bicycle cart out front">
     <div class="card-grid">{cards}</div>
     <div class="callout">
       <div><h2>Need a certificate for a job or a lease?</h2><p>Request a certificate of insurance, binder or evidence of coverage online.</p></div>
@@ -654,35 +668,13 @@ def build_definitions():
     page("definitions.html", "Insurance Definitions", "A plain-English glossary of common insurance terms from A to Z.", body)
 
 
-def build_logo_options():
-    body = page_head("Logo options", "Two versions of the logo.",
-                     "Option A is the current logo. Option B keeps the same eagle and lettering, recolored to the site's teal and orange.")
-    def opt(letter, name, img, note, param):
-        return f"""
-<div class="logo-opt">
-  <p class="eyebrow">Option {letter} &middot; {name}</p>
-  <div class="logo-stage light"><img src="assets/img/{img}" alt="Chein Insurance logo, option {letter}"></div>
-  <div class="logo-stage header-mock"><img src="assets/img/{img}" alt=""><span>Personal &nbsp; Business &nbsp; Claims</span><span class="btn btn-teal btn-sm">Pay my bill</span></div>
-  <p>{note}</p>
-  <a class="btn btn-orange" href="index.html?logo={param}">View the site with Option {letter}</a>
-</div>"""
-    body += f"""
-<section class="section tight">
-  <div class="wrap logo-grid">
-    {opt("A", "Current", "logo.png", "Original blue colors, as on chein-insurance.com today.", "original")}
-    {opt("B", "Teal &amp; orange", "logo-teal.png", "Eagle in teal, name in deep teal, &ldquo;Agency Inc.&rdquo; and the eagle's eye in the site's orange.", "teal")}
-  </div>
-</section>"""
-    page("logo-options.html", "Logo Options", "Compare the current Chein Insurance logo with a recolored version.", body, active="")
-
-
 def build_404():
     body = page_head("Page not found", "Sorry, we can't find that page.",
                      f'Try the <a href="index.html">home page</a> or call us at <a href="tel:{PHONE_TEL}">{PHONE}</a>.')
     page("404.html", "Page Not Found", "Page not found.", body, active="")
 
 
-def main():
+def build_all():
     build_home()
     build_personal()
     build_business()
@@ -693,9 +685,15 @@ def main():
     build_about()
     build_pay()
     build_definitions()
-    build_logo_options()
     build_404()
-    print("Built site into", ROOT)
+
+
+def main():
+    global OUT, PREFIX, LOGO, FAVICON
+    for v in VARIANTS:
+        OUT, PREFIX, LOGO, FAVICON = v["out"], v["prefix"], v["logo"], v["favicon"]
+        build_all()
+        print("Built site into", OUT)
 
 
 if __name__ == "__main__":

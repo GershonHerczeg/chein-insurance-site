@@ -56,19 +56,3 @@ document.querySelectorAll('[data-form]').forEach(function (form) {
     empty.hidden = shown !== 0;
   });
 })();
-
-// Logo option: ?logo=teal shows the recolored logo, ?logo=original goes back. Remembered per browser.
-(function () {
-  var choice = null;
-  var m = location.search.match(/[?&]logo=(teal|original)/);
-  try {
-    if (m) localStorage.setItem('chein-logo', m[1]);
-    choice = m ? m[1] : localStorage.getItem('chein-logo');
-  } catch (e) { choice = m ? m[1] : null; }
-  if (choice !== 'teal') return;
-  document.querySelectorAll('img[src$="assets/img/logo.png"]').forEach(function (img) {
-    img.src = 'assets/img/logo-teal.png';
-  });
-  var fav = document.querySelector('link[rel="icon"]');
-  if (fav) fav.href = 'assets/img/favicon-teal.png';
-})();
