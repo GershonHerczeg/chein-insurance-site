@@ -17,6 +17,8 @@ EMAIL = "contact@chein-insurance.com"
 STREET = "1609 East 29th Street"
 CITY = "Brooklyn, NY 11229"
 PAY_URL = "https://chein-insurance.epaypolicy.com"
+MAP_EMBED = "https://maps.google.com/maps?q=Chein%20Insurance%20Agency%2C%201609%20East%2029th%20Street%2C%20Brooklyn%2C%20NY%2011229&z=15&output=embed"
+REVIEWS_URL = "https://www.google.com/search?q=Chein+Insurance+Agency+1609+East+29th+Street+Brooklyn+reviews"
 MAPS_URL = "https://www.google.com/maps/search/?api=1&query=Chein+Insurance+Agency+1609+East+29th+Street+Brooklyn+NY+11229"
 
 # Site variants: the original logo at the repo root, the teal logo in option-b/.
@@ -51,6 +53,9 @@ ICONS = {
     "lock": '<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>',
     "check": '<path d="M20 6 9 17l-5-5"/>',
     "store": '<path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/>',
+    "heart": '<path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/>',
+    "home": '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+    "car": '<path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 17v-5l2-5h14l2 5v5"/><path d="M3 12h18"/>',
     "menu": '<path d="M3 6h18M3 12h18M3 18h18"/>',
 }
 
@@ -67,7 +72,7 @@ def header(active):
         for href, label in NAV
     )
     return f"""
-<div class="preview-bar" role="note">Phone: <a href="tel:{PHONE_TEL}">{PHONE}</a> &nbsp;&middot;&nbsp; Email: <a href="mailto:{EMAIL}">{EMAIL}</a></div>
+<div class="preview-bar" role="note">Phone: <a href="tel:{PHONE_TEL}">{PHONE}</a><span class="pb-email"> &nbsp;&middot;&nbsp; Email: <a href="mailto:{EMAIL}">{EMAIL}</a></span></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html" aria-label="Chein Insurance Agency, Inc. home">
@@ -124,6 +129,11 @@ def footer():
     <span class="credits">Photos: Ashe Walker, Vanessa Krebs, Harrison Wilson and Hat Trick on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
   </div>
 </footer>
+<nav class="mobile-cta" aria-label="Quick actions">
+  <a href="tel:{PHONE_TEL}">{icon("phone", 20)}<span>Call</span></a>
+  <a href="quote.html" class="mc-main">{icon("chat", 20)}<span>Get a quote</span></a>
+  <a href="pay.html">{icon("card", 20)}<span>Pay Online</span></a>
+</nav>
 <script src="assets/site.js"></script>"""
 
 
@@ -142,6 +152,7 @@ def page(filename, title, description, body, active=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 {header(active or filename)}
@@ -214,11 +225,11 @@ TESTIMONIALS = [
 
 # Home page slides from the current site (Home text corrected: it said "business home insurance" / "commercial insurance quotes").
 SLIDES = [
-    ("tile-teal", "personal.html#home", "home-brownstones.jpg", "Tree-lined Brooklyn brownstone block in spring", "Home Insurance",
+    ("tile-teal", "quote.html?type=Home+insurance", "home-brownstones.jpg", "Tree-lined Brooklyn brownstone block in spring", "Home Insurance",
      "With over 15 years of experience and more than 30 types of home insurance coverages, we can help you customize your insurance quotes with exactly what you need, when you need it."),
-    ("tile-sage", "business.html", "business-construction.jpg", "New building under construction framed by spring blossoms", "Business Insurance",
+    ("tile-sage", "quote.html?type=Business+insurance", "business-construction.jpg", "New building under construction framed by spring blossoms", "Business Insurance",
      "Protect your business with customized coverage from basic general liability to full BOPs with property, professional liability, workers' comp and more."),
-    ("tile-sand", "personal.html#auto", "auto-drive.jpg", "Hand on a steering wheel in warm evening light", "Auto insurance needs",
+    ("tile-sand", "quote.html?type=Car+insurance", "auto-drive.jpg", "Hand on a steering wheel in warm evening light", "Auto insurance needs",
      "We specialize in auto insurance. We compare a network of insurance companies to get your lowest rate."),
 ]
 
@@ -253,15 +264,61 @@ def carriers_strip():
 </section>"""
 
 
+TASKS = [
+    ("quote.html", "chat", "Get a quote", "Life, home, car or business"),
+    ("pay.html", "card", "Pay Online", "Secure payment by ePayPolicy"),
+    ("claims.html", "alert", "Report a Claim", "Send us the details"),
+    ("certificates.html", "doc", "Certificates/Binders/Evidence", "Request Form"),
+]
+
+STATS = [
+    (15, "+", "Years of experience"),
+    (30, "+", "Types of coverage"),
+    (6, "", "Leading carriers"),
+]
+
+
+def task_panel():
+    cards = "".join(
+        f'<a class="task" href="{href}"><span class="task-ic">{icon(ic, 24)}</span>'
+        f'<span class="task-txt"><strong>{title}</strong><small>{sub}</small></span>'
+        f'<span class="task-go">{icon("arrow", 18)}</span></a>'
+        for href, ic, title, sub in TASKS
+    )
+    return f"""
+<section class="section tight reveal">
+  <div class="wrap">
+    <div class="tasks-panel">
+      <p class="eyebrow">What do you need today?</p>
+      <div class="tasks">{cards}</div>
+    </div>
+  </div>
+</section>"""
+
+
+def stats_band():
+    items = "".join(
+        f'<div class="stat"><span class="stat-num" data-count="{n}" data-suffix="{suf}">{n}{suf}</span><span class="stat-lbl">{lbl}</span></div>'
+        for n, suf, lbl in STATS
+    )
+    return f'<div class="stats">{items}</div>'
+
+
+def map_embed():
+    return (f'<div class="map"><iframe title="Map to Chein Insurance Agency" loading="lazy" '
+            f'referrerpolicy="no-referrer-when-downgrade" src="{MAP_EMBED}"></iframe></div>')
+
+
 def build_home():
     quotes = "".join(
-        f'<figure class="quote"><blockquote>&ldquo;{q}&rdquo;</blockquote><figcaption>{who}</figcaption></figure>'
+        f'<figure class="quote">'
+        f'<blockquote>&ldquo;{q}&rdquo;</blockquote><figcaption>{who}</figcaption></figure>'
         for q, who in TESTIMONIALS
     )
     tiles = "".join(
         f"""
     <a class="tile {cls}" href="{href}">
-      <img src="assets/img/{img}" alt="{alt}" loading="lazy">
+      <div class="tile-img"><img src="assets/img/{img}" alt="{alt}" loading="lazy"></div>
       <h2>{title}</h2>
       <p>{text}</p>
       <span class="tile-link">Get a quote {icon("arrow", 16)}</span>
@@ -288,28 +345,14 @@ def build_home():
   </div>
 </section>
 
-<section class="section tight">
+{task_panel()}
+
+<section class="section tight reveal">
   <div class="wrap tiles">{tiles}
   </div>
 </section>
 
-<section class="section tight">
-  <div class="wrap">
-    <div class="client-bar">
-      <div>
-        <h2>Already a client?</h2>
-        <p>Pay online, report a claim or request a certificate.</p>
-      </div>
-      <div class="client-actions">
-        <a class="chip" href="pay.html">{icon("card", 18)} Pay online</a>
-        <a class="chip" href="claims.html">{icon("alert", 18)} Report a claim</a>
-        <a class="chip" href="certificates.html">{icon("doc", 18)} Certificates/Binders/Evidence</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="section">
+<section class="section reveal">
   <div class="wrap why">
     <div>
       <p class="eyebrow">Chein Insurance Agency, Inc.</p>
@@ -321,14 +364,16 @@ def build_home():
 
 <section class="testimonials">
   <div class="wrap">
-    <h2 class="h2 light">What our clients say</h2>
-    <div class="quote-grid">{quotes}</div>
+    <div class="reveal">{stats_band()}</div>
+    <h2 class="h2 light reveal">What our clients say</h2>
+    <div class="quote-grid reveal">{quotes}</div>
+    <p class="reviews-link reveal"><a href="{REVIEWS_URL}" target="_blank" rel="noopener">See our reviews on Google {icon("arrow", 16)}</a></p>
   </div>
 </section>
 
-{carriers_strip()}
+<div class="reveal">{carriers_strip()}</div>
 
-<section class="section">
+<section class="section reveal">
   <div class="wrap">
     <div class="hello">
       <div class="hello-copy">
@@ -338,6 +383,7 @@ def build_home():
           <li>{icon("phone")}<a href="tel:{PHONE_TEL}">{PHONE}</a></li>
           <li>{icon("mail")}<a href="mailto:{EMAIL}">{EMAIL}</a></li>
         </ul>
+        {map_embed()}
       </div>
       {contact_form("home-contact")}
     </div>
@@ -457,24 +503,87 @@ def build_certificates():
          "Certificates, Binders & Evidence Request Form for Chein Insurance Agency, Inc. clients.", body)
 
 
+QUOTE_TYPES = [
+    ("Life insurance", "heart"),
+    ("Home insurance", "home"),
+    ("Car insurance", "car"),
+    ("Business insurance", "store"),
+]
+
+QUOTE_QUESTIONS = {
+    "Home insurance": [("Do you own or rent?", "home_status", ["Own", "Rent", "Landlord / rental property"])],
+    "Car insurance": [("How many vehicles?", "vehicles", ["1", "2", "3 or more"])],
+    "Business insurance": [("What kind of business?", "business_type", None),
+                           ("How many employees?", "employees", ["Just me", "2-10", "11-50", "More than 50"])],
+    "Life insurance": [("Coverage for", "life_for", ["Myself", "Myself and my spouse", "Not sure yet"])],
+}
+
+
 def build_quote():
-    body = page_head("Quote Request", "Quote Request", "")
-    fields = (select("Quote type", "type", ["Life insurance", "Home insurance", "Car insurance", "Business insurance"], full=True)
-              + field("Contact name", "name", required=True, autocomplete="name")
-              + field("Phone", "phone", "tel", autocomplete="tel")
-              + field("Contact email", "email", "email", required=True, autocomplete="email", full=True)
-              + field("Message", "message", "textarea", full=True))
-    body += two_col(form("quote-form", fields, "Submit"), address_card())
+    body = page_head("Quote Request", "Quote Request", "Three quick steps. We'll compare carriers for you.")
+    type_cards = "".join(
+        f'<label class="pick"><input type="radio" name="type" value="{t}" required>'
+        f'<span class="pick-ic">{icon(ic, 26)}</span><span>{t}</span></label>'
+        for t, ic in QUOTE_TYPES
+    )
+    detail_html = ""
+    for qtype, questions in QUOTE_QUESTIONS.items():
+        rows = ""
+        for label, name, options in questions:
+            if options:
+                rows += select(label, name, options, required=False, full=True)
+            else:
+                rows += field(label, name, full=True)
+        detail_html += f'<div class="cond" data-for="{qtype}">{rows}</div>'
+    step2 = (detail_html
+             + field("Zip code", "zip", autocomplete="postal-code")
+             + field("Current policy renews on", "renewal", "date"))
+    step3 = (field("Contact name", "name", required=True, autocomplete="name")
+             + field("Phone", "phone", "tel", autocomplete="tel")
+             + field("Contact email", "email", "email", required=True, autocomplete="email", full=True)
+             + field("Message", "message", "textarea", full=True))
+    wizard = f"""
+<form class="form wizard" id="quote-form" novalidate data-form data-wizard>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <p class="step-count" aria-live="polite">Step <b>1</b> of 3</p>
+  <fieldset class="step active" data-step="1">
+    <legend class="step-title">What would you like to insure?</legend>
+    <div class="picks">{type_cards}</div>
+  </fieldset>
+  <fieldset class="step" data-step="2">
+    <legend class="step-title">A few details</legend>
+    <div class="form-grid">{step2}</div>
+  </fieldset>
+  <fieldset class="step" data-step="3">
+    <legend class="step-title">How can we reach you?</legend>
+    <div class="form-grid">{step3}</div>
+  </fieldset>
+  <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+  <div class="wizard-nav">
+    <button class="btn btn-ghost" type="button" data-back hidden>Back</button>
+    <button class="btn btn-orange" type="button" data-next>Next {icon("arrow", 18)}</button>
+    <button class="btn btn-orange" type="submit" data-submit hidden>Request my quote</button>
+  </div>
+  <div class="form-done" role="status" hidden>
+    {icon("check", 22)}
+    <div><strong>Thanks, we have your request.</strong><br>
+    <span>This is a design preview, so the form isn't connected yet. Until launch, please call <a href="tel:{PHONE_TEL}">{PHONE}</a> or email <a href="mailto:{EMAIL}">{EMAIL}</a>.</span></div>
+  </div>
+</form>"""
+    body += two_col(wizard, address_card())
     page("quote.html", "Quote Request", "Request a life, home, car or business insurance quote from Chein Insurance Agency, Inc.", body)
 
 
 def build_contact():
     body = page_head("Contact", "Contact Us", "")
-    body += two_col(contact_form("contact-form"), address_card())
+    body += two_col(contact_form("contact-form"), "<div>" + address_card() + map_embed() + "</div>")
     page("contact.html", "Contact Us", f"Contact Chein Insurance Agency, Inc. at {STREET}, {CITY}. Phone {PHONE}, email {EMAIL}.", body)
 
 
 def build_about():
+    photo = ROOT / "assets" / "img" / "pinchus-chein.jpg"
+    PERSON_PHOTO = ('<img class="avatar" src="assets/img/pinchus-chein.jpg" alt="Pinchus Chein">' if photo.exists()
+                    else '<div class="avatar" aria-hidden="true">PC</div>')
     body = page_head("About Us", "About Chein Insurance Agency", "")
     offers = "".join(f"<li>{o}</li>" for o in [
         "All Forms of Commercial and Personal Insurance.",
@@ -495,7 +604,7 @@ def build_about():
     <aside class="side-card">
       <h2>Our Team</h2>
       <div class="person">
-        <div class="avatar" aria-hidden="true">PC</div>
+        {PERSON_PHOTO}
         <div><strong>Pinchus Chein</strong><span>President / CEO</span></div>
       </div>
       <a class="btn btn-orange btn-block" href="quote.html">Get a quote</a>

@@ -11,10 +11,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
 
-<div class="preview-bar" role="note">Phone: <a href="tel:+17187995602">718-799-5602</a> &nbsp;&middot;&nbsp; Email: <a href="mailto:contact@chein-insurance.com">contact@chein-insurance.com</a></div>
+<div class="preview-bar" role="note">Phone: <a href="tel:+17187995602">718-799-5602</a><span class="pb-email"> &nbsp;&middot;&nbsp; Email: <a href="mailto:contact@chein-insurance.com">contact@chein-insurance.com</a></span></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html" aria-label="Chein Insurance Agency, Inc. home">
@@ -34,14 +35,30 @@
   <div class="wrap narrow">
     <span class="pill">Quote Request</span>
     <h1>Quote Request</h1>
-    
+    <p class="lede">Three quick steps. We'll compare carriers for you.</p>
   </div>
 </section><section class="section tight"><div class="wrap two-col">
-<form class="form" id="quote-form" novalidate data-form>
-  <div class="form-grid"><label class="full" for="f-type"><span class="lbl">Quote type <span class="req" aria-hidden="true">*</span></span><select id="f-type" name="type" required><option value="">Choose one</option><option>Life insurance</option><option>Home insurance</option><option>Car insurance</option><option>Business insurance</option></select></label><label for="f-name"><span class="lbl">Contact name <span class="req" aria-hidden="true">*</span></span><input id="f-name" name="name" type="text" required autocomplete="name"></label><label for="f-phone"><span class="lbl">Phone <span class="opt">(optional)</span></span><input id="f-phone" name="phone" type="tel" autocomplete="tel"></label><label class="full" for="f-email"><span class="lbl">Contact email <span class="req" aria-hidden="true">*</span></span><input id="f-email" name="email" type="email" required autocomplete="email"></label><label class="full" for="f-message"><span class="lbl">Message <span class="opt">(optional)</span></span><textarea id="f-message" name="message" rows="5"></textarea></label></div>
+<form class="form wizard" id="quote-form" novalidate data-form data-wizard>
+  <div class="progress" aria-hidden="true"><span></span></div>
+  <p class="step-count" aria-live="polite">Step <b>1</b> of 3</p>
+  <fieldset class="step active" data-step="1">
+    <legend class="step-title">What would you like to insure?</legend>
+    <div class="picks"><label class="pick"><input type="radio" name="type" value="Life insurance" required><span class="pick-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21l7.8-7.5 1-1.1a5.5 5.5 0 0 0 0-7.8z"/></svg></span><span>Life insurance</span></label><label class="pick"><input type="radio" name="type" value="Home insurance" required><span class="pick-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg></span><span>Home insurance</span></label><label class="pick"><input type="radio" name="type" value="Car insurance" required><span class="pick-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 17h14M5 17a2 2 0 1 0 4 0M15 17a2 2 0 1 0 4 0M3 17v-5l2-5h14l2 5v5"/><path d="M3 12h18"/></svg></span><span>Car insurance</span></label><label class="pick"><input type="radio" name="type" value="Business insurance" required><span class="pick-ic"><svg class="ic" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l1.5-5h15L21 9"/><path d="M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z"/><path d="M5 13v8h14v-8M10 21v-5h4v5"/></svg></span><span>Business insurance</span></label></div>
+  </fieldset>
+  <fieldset class="step" data-step="2">
+    <legend class="step-title">A few details</legend>
+    <div class="form-grid"><div class="cond" data-for="Home insurance"><label class="full" for="f-home_status"><span class="lbl">Do you own or rent?</span><select id="f-home_status" name="home_status"><option value="">Choose one</option><option>Own</option><option>Rent</option><option>Landlord / rental property</option></select></label></div><div class="cond" data-for="Car insurance"><label class="full" for="f-vehicles"><span class="lbl">How many vehicles?</span><select id="f-vehicles" name="vehicles"><option value="">Choose one</option><option>1</option><option>2</option><option>3 or more</option></select></label></div><div class="cond" data-for="Business insurance"><label class="full" for="f-business_type"><span class="lbl">What kind of business? <span class="opt">(optional)</span></span><input id="f-business_type" name="business_type" type="text"></label><label class="full" for="f-employees"><span class="lbl">How many employees?</span><select id="f-employees" name="employees"><option value="">Choose one</option><option>Just me</option><option>2-10</option><option>11-50</option><option>More than 50</option></select></label></div><div class="cond" data-for="Life insurance"><label class="full" for="f-life_for"><span class="lbl">Coverage for</span><select id="f-life_for" name="life_for"><option value="">Choose one</option><option>Myself</option><option>Myself and my spouse</option><option>Not sure yet</option></select></label></div><label for="f-zip"><span class="lbl">Zip code <span class="opt">(optional)</span></span><input id="f-zip" name="zip" type="text" autocomplete="postal-code"></label><label for="f-renewal"><span class="lbl">Current policy renews on <span class="opt">(optional)</span></span><input id="f-renewal" name="renewal" type="date"></label></div>
+  </fieldset>
+  <fieldset class="step" data-step="3">
+    <legend class="step-title">How can we reach you?</legend>
+    <div class="form-grid"><label for="f-name"><span class="lbl">Contact name <span class="req" aria-hidden="true">*</span></span><input id="f-name" name="name" type="text" required autocomplete="name"></label><label for="f-phone"><span class="lbl">Phone <span class="opt">(optional)</span></span><input id="f-phone" name="phone" type="tel" autocomplete="tel"></label><label class="full" for="f-email"><span class="lbl">Contact email <span class="req" aria-hidden="true">*</span></span><input id="f-email" name="email" type="email" required autocomplete="email"></label><label class="full" for="f-message"><span class="lbl">Message <span class="opt">(optional)</span></span><textarea id="f-message" name="message" rows="5"></textarea></label></div>
+  </fieldset>
   <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
-  <button class="btn btn-orange" type="submit">Submit</button>
-  <p class="form-note">Fields marked <span class="req">*</span> are required.</p>
+  <div class="wizard-nav">
+    <button class="btn btn-ghost" type="button" data-back hidden>Back</button>
+    <button class="btn btn-orange" type="button" data-next>Next <svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    <button class="btn btn-orange" type="submit" data-submit hidden>Request my quote</button>
+  </div>
   <div class="form-done" role="status" hidden>
     <svg class="ic" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
     <div><strong>Thanks, we have your request.</strong><br>
@@ -97,6 +114,11 @@
     <span class="credits">Photos: Ashe Walker, Vanessa Krebs, Harrison Wilson and Hat Trick on Unsplash; Eugene Krasnaok (CC BY 4.0) via Wikimedia Commons.</span>
   </div>
 </footer>
+<nav class="mobile-cta" aria-label="Quick actions">
+  <a href="tel:+17187995602"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg><span>Call</span></a>
+  <a href="quote.html" class="mc-main"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span>Get a quote</span></a>
+  <a href="pay.html"><svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Pay Online</span></a>
+</nav>
 <script src="assets/site.js"></script>
 </body>
 </html>

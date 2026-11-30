@@ -34,3 +34,15 @@ Styles: `assets/site.css` · Scripts: `assets/site.js` · Glossary source: `src/
 ## Photo credits
 
 Unsplash (free Unsplash License): Ashe Walker (home), Vanessa Krebs (auto), Harrison Wilson (business tile), Hat Trick (business banner). Wikimedia Commons: Eugene Krasnaok (hero, CC BY 4.0).
+
+## Restore point
+
+The version before the "more exciting" upgrades (task panel, count-up stats, 3-step quote form, map, sticky phone bar, animations) is tagged `v1-before-upgrades`. To go back:
+
+```sh
+git revert --no-edit v1-before-upgrades..HEAD && git push
+```
+
+## Owner photo
+
+Drop a photo at `assets/img/pinchus-chein.jpg` and run `python3 src/build.py`; the About page will use it instead of the "PC" initials.
