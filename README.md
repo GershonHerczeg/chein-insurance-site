@@ -24,7 +24,7 @@ Styles: `assets/site.css` · Scripts: `assets/site.js` · Glossary source: `src/
 
 ## Corrections made vs. the current site
 
-- Header phone number read 718-799-5608; every other place (and the tap-to-call link) uses **718-799-5602**.
+- Phone number is **718-799-5608** everywhere (confirmed by Pinchus 2026-11-29; the old site mixed 5602 and 5608).
 - Removed leftover placeholder text ("Sollicitudin sit tortor pellentesque") and placeholder staff (John Doe, Jane Smith, etc.).
 - Home insurance blurb referred to "business home insurance" and "commercial insurance quotes"; rewritten.
 - Removed dead footer links (Join us, Cooperation, Investment insurance).

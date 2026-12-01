@@ -11,8 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "src"
 
-PHONE = "718-799-5602"
-PHONE_TEL = "+17187995602"
+PHONE = "718-799-5608"
+PHONE_TEL = "+17187995608"
 EMAIL = "contact@chein-insurance.com"
 STREET = "1609 East 29th Street"
 CITY = "Brooklyn, NY 11229"
@@ -30,6 +30,7 @@ OUT = ROOT
 PREFIX = ""
 LOGO = "logo.png"
 FAVICON = "favicon.png"
+PAGE_PREFIX = ""  # set for pages built in a subfolder that link back to the main site
 
 NAV = [
     ("personal.html", "Personal"),
@@ -137,8 +138,10 @@ def footer():
 <script src="assets/site.js"></script>"""
 
 
-def page(filename, title, description, body, active=None):
+def page(filename, title, description, body, active=None, body_class="", extra_css=None):
     full_title = title if filename == "index.html" else f"{title} | Chein Insurance Agency"
+    extra_link = f'\n<link rel="stylesheet" href="assets/{extra_css}">' if extra_css else ""
+    body_attr = f' class="{body_class}"' if body_class else ""
     doc = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -151,10 +154,10 @@ def page(filename, title, description, body, active=None):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css">
+<link rel="stylesheet" href="assets/site.css">{extra_link}
 <script>document.documentElement.classList.add("js")</script>
 </head>
-<body>
+<body{body_attr}>
 {header(active or filename)}
 <main id="main">
 {body}
@@ -166,6 +169,8 @@ def page(filename, title, description, body, active=None):
     doc = doc.replace("assets/img/logo.png", f"assets/img/{LOGO}")
     if PREFIX:
         doc = re.sub(r'(src|href)="assets/', rf'\1="{PREFIX}assets/', doc)
+    if PAGE_PREFIX:
+        doc = re.sub(r'href="([\w-]+\.html)', rf'href="{PAGE_PREFIX}\1', doc)
     OUT.mkdir(exist_ok=True)
     (OUT / filename).write_text(doc, encoding="utf-8")
 
@@ -274,7 +279,7 @@ TASKS = [
 STATS = [
     (15, "+", "Years of experience"),
     (30, "+", "Types of coverage"),
-    (6, "", "Leading carriers"),
+    (12, "+", "Leading carriers"),
 ]
 
 
@@ -309,24 +314,8 @@ def map_embed():
             f'referrerpolicy="no-referrer-when-downgrade" src="{MAP_EMBED}"></iframe></div>')
 
 
-def build_home():
-    quotes = "".join(
-        f'<figure class="quote">'
-        f'<blockquote>&ldquo;{q}&rdquo;</blockquote><figcaption>{who}</figcaption></figure>'
-        for q, who in TESTIMONIALS
-    )
-    tiles = "".join(
-        f"""
-    <a class="tile {cls}" href="{href}">
-      <div class="tile-img"><img src="assets/img/{img}" alt="{alt}" loading="lazy"></div>
-      <h2>{title}</h2>
-      <p>{text}</p>
-      <span class="tile-link">Get a quote {icon("arrow", 16)}</span>
-    </a>"""
-        for cls, href, img, alt, title, text in SLIDES
-    )
-    features = "".join(f"<li><strong>{t}</strong><span>{d}</span></li>" for t, d in FEATURES)
-    body = f"""
+def default_hero():
+    return f"""
 <section class="hero">
   <div class="wrap center-text">
     <span class="pill">All Forms of Commercial and Personal Insurance</span>
@@ -344,8 +333,29 @@ def build_home():
     </div>
   </div>
 </section>
+"""
 
-{task_panel()}
+
+def build_home(filename="index.html", hero=None, body_class="", extra_css=None, after_hero=""):
+    quotes = "".join(
+        f'<figure class="quote">'
+        f'<blockquote>&ldquo;{q}&rdquo;</blockquote><figcaption>{who}</figcaption></figure>'
+        for q, who in TESTIMONIALS
+    )
+    tiles = "".join(
+        f"""
+    <a class="tile {cls}" href="{href}">
+      <div class="tile-img"><img src="assets/img/{img}" alt="{alt}" loading="lazy"></div>
+      <h2>{title}</h2>
+      <p>{text}</p>
+      <span class="tile-link">Get a quote {icon("arrow", 16)}</span>
+    </a>"""
+        for cls, href, img, alt, title, text in SLIDES
+    )
+    features = "".join(f"<li><strong>{t}</strong><span>{d}</span></li>" for t, d in FEATURES)
+    body = (hero if hero is not None else default_hero()) + f"""
+
+{after_hero}{task_panel()}
 
 <section class="section tight reveal">
   <div class="wrap tiles">{tiles}
@@ -389,9 +399,9 @@ def build_home():
     </div>
   </div>
 </section>"""
-    page("index.html", "Chein Insurance - Personal and business insurance",
+    page(filename, "Chein Insurance - Personal and business insurance",
          "Chein Insurance Agency, Inc. is a full service insurance brokerage firm in Brooklyn, NY offering all forms of commercial and personal insurance.",
-         body)
+         body, active="index.html", body_class=body_class, extra_css=extra_css)
 
 
 def address_card(title="Address"):
@@ -727,6 +737,203 @@ def build_404():
     page("404.html", "Page Not Found", "Page not found.", body, active="")
 
 
+# ---------------------------------------------------------------------------
+# Home page concepts (feedback round 1, 2026-11-29): new top section options.
+# Built into /concepts/, each a full home page linking back to the main site.
+# ---------------------------------------------------------------------------
+
+HERO_TABS = [
+    ("car", "Auto", "car", "Auto insurance",
+     "We specialize in auto insurance. We compare a network of 12+ insurance companies to get your lowest rate.",
+     "quote.html?type=Car+insurance", "Start a car quote", "auto-drive.jpg"),
+    ("home", "Home", "home", "Home insurance",
+     "More than 30 types of home coverage, customized to exactly what you need, when you need it.",
+     "quote.html?type=Home+insurance", "Start a home quote", "home-brownstones.jpg"),
+    ("business", "Business", "store", "Business insurance",
+     "From basic general liability to full BOPs with property, professional liability, workers' comp and more.",
+     "quote.html?type=Business+insurance", "Start a business quote", "business-construction.jpg"),
+    ("life", "Life", "heart", "Life insurance",
+     "Protect the people who count on you, with advice on the right type and amount of coverage.",
+     "quote.html?type=Life+insurance", "Start a life quote", "hero-dumbo.jpg"),
+    ("certs", "Certificates", "doc", "Certificates, binders & evidence",
+     "Need a certificate of insurance, a binder or evidence of coverage? Send us the request online.",
+     "certificates.html", "Request a certificate", "business-banner.jpg"),
+]
+
+
+def hero_tabs(uid, keys=None, with_img=False, label_suffix=""):
+    items = [t for t in HERO_TABS if keys is None or t[0] in keys]
+    tabs, panels = [], []
+    for i, (key, label, ic, title, text, href, cta, img) in enumerate(items):
+        sel = "true" if i == 0 else "false"
+        tabs.append(
+            f'<button class="qt-tab" role="tab" id="{uid}-t-{key}" aria-controls="{uid}-p-{key}" aria-selected="{sel}"'
+            f'{"" if i == 0 else " tabindex=\"-1\""}><span class="qt-ic">{icon(ic, 20)}</span><span class="qt-lbl">{label}{label_suffix}</span></button>')
+        pic = f'<div class="qt-img"><img src="assets/img/{img}" alt="" loading="lazy"></div>' if with_img else ""
+        panels.append(
+            f'<div class="qt-panel" role="tabpanel" id="{uid}-p-{key}" aria-labelledby="{uid}-t-{key}"{"" if i == 0 else " hidden"}>'
+            f'{pic}<div class="qt-body"><h3>{title}</h3><p>{text}</p>'
+            f'<a class="btn btn-orange" href="{href}">{cta} {icon("arrow", 18)}</a></div></div>')
+    return (f'<div class="qtabs" data-tabs><div class="qt-list" role="tablist" aria-label="What do you want to insure?">'
+            f'{"".join(tabs)}</div><div class="qt-panels">{"".join(panels)}</div></div>')
+
+
+def call_btn(cls="btn btn-ghost"):
+    return f'<a class="{cls}" href="tel:{PHONE_TEL}">{icon("phone", 18)} {PHONE}</a>'
+
+
+def hero_classic():
+    return f"""
+<section class="hx hx-classic">
+  <div class="wrap hx-grid">
+    <div class="hx-copy">
+      <p class="hx-kicker">Independent insurance broker &middot; Brooklyn, NY</p>
+      <h1>Insurance for your home, car and business.</h1>
+      <p class="lede">We compare 12+ leading carriers to find you the right coverage at the right price, with the personal service of a local agency for over 15 years.</p>
+      <div class="btn-row"><a class="btn btn-orange btn-lg" href="quote.html">Get a free quote</a>{call_btn("btn btn-ghost btn-lg")}</div>
+      <ul class="hx-trust"><li>{icon("check", 18)} 15+ years in business</li><li>{icon("check", 18)} 12+ carriers compared</li><li>{icon("check", 18)} Personal &amp; commercial</li></ul>
+    </div>
+    <div class="hx-media"><img src="assets/img/hero-dumbo.jpg" alt="Brooklyn street with the Manhattan Bridge in view" width="1066" height="1600"></div>
+  </div>
+  <div class="wrap hx-tabs-wrap">{hero_tabs("c1")}</div>
+</section>
+"""
+
+
+def hero_trusted():
+    return f"""
+<section class="hx hx-trusted">
+  <img class="hx-bg" src="assets/img/hero-dumbo.jpg" alt="" width="1066" height="1600">
+  <div class="wrap hx-grid">
+    <div class="hx-copy">
+      <p class="hx-kicker">Chein Insurance Agency, Inc. &middot; Brooklyn, NY</p>
+      <h1>Coverage you can count on. A broker who picks up the phone.</h1>
+      <p class="lede">All forms of commercial and personal insurance. We shop 12+ leading carriers so you don't have to.</p>
+      <div class="btn-row">{call_btn("btn btn-white")}</div>
+    </div>
+    <div class="hx-card">
+      <p class="hx-card-title">Get a quote</p>
+      {hero_tabs("c2", keys=["car", "home", "business", "life"])}
+    </div>
+  </div>
+</section>
+"""
+
+
+def hero_neighbor():
+    return f"""
+<section class="hx hx-neighbor">
+  <div class="wrap center-text">
+    <h1>Brooklyn's neighborhood insurance broker.</h1>
+    <p class="lede">Home, auto, business and life insurance from 12+ leading carriers, with one local team that knows you by name.</p>
+  </div>
+  <div class="wrap">{hero_tabs("c3")}</div>
+  <div class="wrap hx-mosaic">
+    <figure class="m1"><img src="assets/img/hero-dumbo.jpg" alt="Brooklyn street with the Manhattan Bridge in view"></figure>
+    <figure class="m2"><img src="assets/img/home-brownstones.jpg" alt="Tree-lined Brooklyn brownstone block"></figure>
+    <figure class="m3"><img src="assets/img/auto-drive.jpg" alt="Hand on a steering wheel"></figure>
+    <div class="m4"><strong>15+</strong><span>years serving Brooklyn</span></div>
+    <div class="m5"><strong>12+</strong><span>carriers compared for you</span></div>
+  </div>
+</section>
+"""
+
+
+def carrier_ticker():
+    names = ["National General", "Liberty Mutual", "Travelers", "CNA", "AmTrust", "The Hartford", "12+ carriers compared", "One call", "Personal &amp; commercial"]
+    row = "".join(f"<span>{n}</span>" for n in names)
+    return f'<div class="ticker" aria-hidden="true"><div class="ticker-track">{row}{row}</div></div>'
+
+
+def hero_bold():
+    return f"""
+<section class="hx hx-bold">
+  <div class="wrap hx-grid">
+    <div class="hx-copy">
+      <p class="hx-kicker">Chein Insurance &middot; Brooklyn, NY</p>
+      <h1>We shop.<br>You save.<br><em>You're covered.</em></h1>
+      <p class="lede">One broker. 12+ carriers. Every kind of personal and commercial insurance, without the runaround.</p>
+      <div class="btn-row"><a class="btn btn-orange btn-lg" href="quote.html">Get my quote</a>{call_btn("btn btn-outline-light btn-lg")}</div>
+    </div>
+    <div class="hx-side">{hero_tabs("c4")}</div>
+  </div>
+</section>
+{carrier_ticker()}
+"""
+
+
+def hero_brutal():
+    return f"""
+<section class="hx hx-brutal">
+  <div class="wrap">
+    <p class="hx-kicker">Chein Insurance Agency &mdash; Brooklyn, NY &mdash; Est. 15+ years</p>
+    <div class="hx-grid">
+      <div class="hx-words">
+        <h1 class="sr-only">Insurance for your car, home, business and life</h1>
+        {hero_tabs("c5", keys=["car", "home", "business", "life"], with_img=True, label_suffix=".")}
+      </div>
+    </div>
+    <div class="hx-bar"><span>Covered.</span><span>12+ carriers. One call.</span>{call_btn("btn btn-black")}</div>
+  </div>
+</section>
+"""
+
+
+CONCEPTS = [
+    ("1-classic.html", "c-classic", hero_classic, "Classic", "Conservative",
+     "Bigger logo, clear headline, photo on the side, and tabs under it (Auto, Home, Business, Life, Certificates) that each start a quote."),
+    ("2-trusted.html", "c-trusted", hero_trusted, "Trusted", "Conservative",
+     "Full-width Brooklyn photo with a quote box on the right. Like the big carriers' sites, but local."),
+    ("3-neighborhood.html", "c-neighbor", hero_neighbor, "Neighborhood", "In between",
+     "Large logo centered on top, a friendly headline, tabs in a row, and a photo mosaic with the key numbers."),
+    ("4-bold.html", "c-bold", hero_bold, "Bold", "Edgy",
+     "A dark site with huge type (\"We shop. You save. You're covered.\"), a numbered tab list and a scrolling carrier ticker."),
+    ("5-poster.html", "c-brutal", hero_brutal, "Poster", "Edgiest",
+     "Orange poster style with thick black lines. The giant words CAR. HOME. BUSINESS. LIFE. are the tabs, and the photo changes with each one."),
+]
+
+
+def build_concepts():
+    global OUT, PREFIX, PAGE_PREFIX, LOGO, FAVICON
+    OUT, PREFIX, PAGE_PREFIX, LOGO, FAVICON = ROOT / "concepts", "../", "../", "logo.png", "favicon.png"
+    for fname, cls, hero_fn, *_ in CONCEPTS:
+        build_home(fname, hero=hero_fn(), body_class=f"concept {cls}", extra_css="concepts.css")
+    cards = "".join(
+        f'<a class="cg-card" href="{f}"><span class="cg-tag cg-{tag.split()[0].lower()}">{tag}</span>'
+        f'<strong>{i + 1}. {name}</strong><span>{desc}</span><em>Open full page &rarr;</em></a>'
+        for i, (f, _, _, name, tag, desc) in enumerate(CONCEPTS)
+    )
+    (OUT / "index.html").write_text(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Page Concepts | Chein Insurance</title><meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="../assets/img/favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+body{{margin:0;background:#f8f3ed;color:#142a2d;font:400 16px/1.55 Inter,system-ui,sans-serif}}
+.w{{max-width:1000px;margin:0 auto;padding:40px 16px 60px}}
+h1{{font:800 clamp(28px,5vw,42px)/1.1 Manrope,sans-serif;margin:0 0 8px;color:#0f3236}}
+p.l{{color:#56666a;margin:0 0 28px}}
+.g{{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}}
+.cg-card{{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid #e4d9cc;border-radius:18px;padding:22px;text-decoration:none;color:inherit;transition:transform .2s,box-shadow .2s}}
+.cg-card:hover{{transform:translateY(-3px);box-shadow:0 10px 30px rgba(20,42,45,.1)}}
+.cg-card strong{{font:800 21px Manrope,sans-serif}}
+.cg-card span:not(.cg-tag){{color:#56666a;font-size:15px}}
+.cg-card em{{margin-top:auto;font:700 14px Manrope,sans-serif;font-style:normal;color:#e06a33}}
+.cg-tag{{align-self:flex-start;font:700 12px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.08em;padding:4px 10px;border-radius:99px}}
+.cg-conservative{{background:#dde8e2;color:#0e5a5e}}.cg-in{{background:#f0e3d4;color:#6b4a2c}}
+.cg-edgy,.cg-edgiest{{background:#142a2d;color:#f6b48f}}
+.back{{display:inline-block;margin-top:28px;color:#0e5a5e;font-weight:600}}
+</style></head><body><div class="w">
+<h1>Home page concepts</h1>
+<p class="l">Five options for the top of the home page, from conservative to edgy. Each link opens the whole home page so you can scroll it. All use the new number, 718-799-5608, and "12+ carriers".</p>
+<div class="g">{cards}</div>
+<a class="back" href="../index.html">&larr; Current version</a>
+</div></body></html>
+""", encoding="utf-8")
+    PAGE_PREFIX = ""
+    print("Built concepts into", OUT)
+
+
 def build_all():
     build_home()
     build_personal()
@@ -747,6 +954,7 @@ def main():
         OUT, PREFIX, LOGO, FAVICON = v["out"], v["prefix"], v["logo"], v["favicon"]
         build_all()
         print("Built site into", OUT)
+    build_concepts()
 
 
 if __name__ == "__main__":
