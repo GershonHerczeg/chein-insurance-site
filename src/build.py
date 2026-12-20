@@ -14,6 +14,8 @@ SRC = ROOT / "src"
 PHONE = "718-799-5608"
 PHONE_TEL = "+17187995608"
 EMAIL = "contact@chein-insurance.com"
+# Where form submissions are emailed (via FormSubmit). Empty = preview mode, nothing is sent.
+FORM_TO = ""
 STREET = "1609 East 29th Street"
 CITY = "Brooklyn, NY 11229"
 PAY_URL = "https://chein-insurance.epaypolicy.com"
@@ -73,7 +75,6 @@ def header(active):
         for href, label in NAV
     )
     return f"""
-<div class="preview-bar" role="note">Phone: <a href="tel:{PHONE_TEL}">{PHONE}</a><span class="pb-email"> &nbsp;&middot;&nbsp; Email: <a href="mailto:{EMAIL}">{EMAIL}</a></span></div>
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="index.html" aria-label="Chein Insurance Agency, Inc. home">
@@ -207,18 +208,49 @@ def select(label, name, options, required=True, full=False):
     return f'<label{cls} for="f-{name}"><span class="lbl">{label}{star}</span><select id="f-{name}" name="{name}"{req}>{opts}</select></label>'
 
 
+FORM_SUBJECTS = {
+    "quote-form": "New quote request",
+    "claim-form": "New claim report",
+    "cert-form": "New certificate request",
+    "contact-form": "New message from the website",
+    "home-contact": "New message from the website",
+}
+
+
+def form_attrs(form_id):
+    if not FORM_TO:
+        return ""
+    subject = FORM_SUBJECTS.get(form_id, "New website form")
+    return (f' action="https://formsubmit.co/ajax/{FORM_TO}" method="post"'
+            f' data-subject="{html.escape(subject)} - chein-insurance.com"')
+
+
+def form_status():
+    if FORM_TO:
+        sent = (f"Thanks, we have your request.</strong><br>"
+                f"<span>We'll get back to you shortly. If it's urgent, call us at <a href=\"tel:{PHONE_TEL}\">{PHONE}</a>.</span>")
+    else:
+        sent = (f"Thanks, we have your request.</strong><br>"
+                f"<span>This is a design preview, so the form isn't connected yet. Until launch, please call "
+                f"<a href=\"tel:{PHONE_TEL}\">{PHONE}</a> or email <a href=\"mailto:{EMAIL}\">{EMAIL}</a>.</span>")
+    return f"""<div class="form-done" role="status" hidden>
+    {icon("check", 22)}
+    <div><strong>{sent}</div>
+  </div>
+  <div class="form-error" role="alert" hidden>
+    <div><strong>Sorry, that didn't go through.</strong><br>
+    <span>Please call us at <a href="tel:{PHONE_TEL}">{PHONE}</a> or email <a href="mailto:{EMAIL}">{EMAIL}</a>.</span></div>
+  </div>"""
+
+
 def form(form_id, fields_html, submit_label):
     return f"""
-<form class="form" id="{form_id}" novalidate data-form>
+<form class="form" id="{form_id}" novalidate data-form{form_attrs(form_id)}>
   <div class="form-grid">{fields_html}</div>
   <div class="hp" aria-hidden="true"><label>Leave this empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
   <button class="btn btn-orange" type="submit">{submit_label}</button>
   <p class="form-note">Fields marked <span class="req">*</span> are required.</p>
-  <div class="form-done" role="status" hidden>
-    {icon("check", 22)}
-    <div><strong>Thanks, we have your request.</strong><br>
-    <span>This is a design preview, so the form isn't connected yet. Until launch, please call <a href="tel:{PHONE_TEL}">{PHONE}</a> or email <a href="mailto:{EMAIL}">{EMAIL}</a>.</span></div>
-  </div>
+{form_status()}
 </form>"""
 
 
@@ -353,7 +385,7 @@ def build_home(filename="index.html", hero=None, body_class="", extra_css=None, 
         for cls, href, img, alt, title, text in SLIDES
     )
     features = "".join(f"<li><strong>{t}</strong><span>{d}</span></li>" for t, d in FEATURES)
-    body = (hero if hero is not None else default_hero()) + f"""
+    body = (hero if hero is not None else hero_trusted()) + f"""
 
 {after_hero}{task_panel()}
 
@@ -553,7 +585,7 @@ def build_quote():
              + field("Contact email", "email", "email", required=True, autocomplete="email", full=True)
              + field("Message", "message", "textarea", full=True))
     wizard = f"""
-<form class="form wizard" id="quote-form" novalidate data-form data-wizard>
+<form class="form wizard" id="quote-form" novalidate data-form data-wizard{form_attrs("quote-form")}>
   <div class="progress" aria-hidden="true"><span></span></div>
   <p class="step-count" aria-live="polite">Step <b>1</b> of 3</p>
   <fieldset class="step active" data-step="1">
@@ -574,11 +606,7 @@ def build_quote():
     <button class="btn btn-orange" type="button" data-next>Next {icon("arrow", 18)}</button>
     <button class="btn btn-orange" type="submit" data-submit hidden>Request my quote</button>
   </div>
-  <div class="form-done" role="status" hidden>
-    {icon("check", 22)}
-    <div><strong>Thanks, we have your request.</strong><br>
-    <span>This is a design preview, so the form isn't connected yet. Until launch, please call <a href="tel:{PHONE_TEL}">{PHONE}</a> or email <a href="mailto:{EMAIL}">{EMAIL}</a>.</span></div>
-  </div>
+{form_status()}
 </form>"""
     body += two_col(wizard, address_card())
     page("quote.html", "Quote Request", "Request a life, home, car or business insurance quote from Chein Insurance Agency, Inc.", body)

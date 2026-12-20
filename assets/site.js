@@ -10,7 +10,7 @@
   });
 })();
 
-// Forms: validate, then show confirmation (preview build is not connected to email yet)
+// Forms: validate, then email the request via FormSubmit (or just confirm, in preview mode)
 document.querySelectorAll('[data-form]').forEach(function (form) {
   form.addEventListener('submit', function (e) {
     e.preventDefault();
@@ -24,10 +24,49 @@ document.querySelectorAll('[data-form]').forEach(function (form) {
     });
     if (firstBad) { firstBad.focus(); return; }
     if (form.querySelector('.hp input').value) return; // spam trap
+    var btn = form.querySelector('button[type=submit]');
     var done = form.querySelector('.form-done');
-    done.hidden = false;
-    form.querySelector('button[type=submit]').disabled = true;
-    done.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    var err = form.querySelector('.form-error');
+    function finish(ok) {
+      (ok ? done : err).hidden = false;
+      if (ok) {
+        btn.disabled = true;
+        var nav = form.querySelector('.wizard-nav');
+        if (nav) nav.hidden = true;
+      } else {
+        btn.disabled = false;
+      }
+      (ok ? done : err).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    if (!form.getAttribute('action')) { finish(true); return; } // preview mode: nothing is sent
+    // Send only the fields the visitor could see (skip the quote form's hidden sections and the spam trap)
+    var data = {};
+    form.querySelectorAll('input, select, textarea').forEach(function (el) {
+      if (!el.name || el.closest('.hp')) return;
+      var cond = el.closest('.cond');
+      if (cond && !cond.classList.contains('show')) return;
+      if ((el.type === 'radio' || el.type === 'checkbox') && !el.checked) return;
+      var label = el.closest('label');
+      var key = (label && label.querySelector('.lbl')) ? label.querySelector('.lbl').textContent.replace(/\*|\(optional\)/g, '').trim() : el.name;
+      if (el.type === 'radio') key = el.name === 'type' ? 'Insurance type' : el.name;
+      if (el.type === 'checkbox') { var lg = el.closest('fieldset') && el.closest('fieldset').querySelector('legend'); key = lg ? lg.textContent.trim() : el.name; }
+      if (!el.value) return;
+      data[key] = data[key] ? data[key] + ', ' + el.value : el.value;
+    });
+    var email = form.querySelector('input[type=email]');
+    if (email && email.value) data._replyto = email.value;
+    data._subject = form.getAttribute('data-subject') || 'New website form';
+    data._template = 'table';
+    data._captcha = 'false';
+    data['Sent from'] = location.href.split('?')[0];
+    btn.disabled = true;
+    err.hidden = true;
+    fetch(form.getAttribute('action'), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(data)
+    }).then(function (r) { return r.json().then(function (j) { finish(r.ok && String(j.success) !== 'false'); }); })
+      .catch(function () { finish(false); });
   });
   form.addEventListener('input', function (e) {
     if (e.target.classList.contains('invalid') && e.target.checkValidity()) {
@@ -149,9 +188,6 @@ document.querySelectorAll('[data-form]').forEach(function (form) {
     if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && current < steps.length - 1) {
       e.preventDefault(); next.click();
     }
-  });
-  form.addEventListener('submit', function () {
-    if (!form.querySelector('.form-done').hidden) form.querySelector('.wizard-nav').hidden = true;
   });
 
   var m = location.search.match(/[?&]type=([^&]+)/);
