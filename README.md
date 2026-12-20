@@ -4,7 +4,8 @@ Design direction **B, "Neighborhood Modern"** from the November 2026 proposal, b
 
 - Content carried over from chein-insurance.com, with corrections (see below).
 - Pages: Home, Personal, Business, Claims, Certificates/Binders/Evidence, Insurance Definitions, About, Contact, Pay Online, Get a Quote.
-- Forms validate and confirm on screen but are **not yet connected** to the office inbox (planned for launch).
+- Home page uses concept 2, "Trusted" (picked by Pinchus, Dec 2026). The other concepts stay in `/concepts/`.
+- Forms email each request through FormSubmit (free, no account). Set `FORM_TO` in `src/build.py` to the inbox and rebuild. The first submission sends an activation email to that inbox, and nothing is delivered until someone clicks it. While `FORM_TO` is empty the forms only confirm on screen.
 - Pages carry `noindex` so the preview does not compete with the live site in search.
 
 ## Editing
