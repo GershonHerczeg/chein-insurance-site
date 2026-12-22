@@ -264,7 +264,7 @@ p { margin: 0 0 1em; }
 .task-ic { width: 48px; height: 48px; border-radius: 14px; background: var(--teal); color: #fff; display: grid; place-items: center; flex: none; }
 .task:nth-child(1) .task-ic { background: var(--orange); }
 .task-txt { display: flex; flex-direction: column; min-width: 0; }
-.task-txt strong { font: 700 15.5px var(--head); line-height: 1.25; overflow-wrap: anywhere; }
+.task-txt strong { font: 700 15.5px var(--head); line-height: 1.25; overflow-wrap: break-word; }
 .task-txt small { color: var(--muted); font-size: 13px; }
 .task-go { margin-left: auto; color: var(--teal); transition: transform .2s; }
 .task:hover .task-go { transform: translateX(4px); }

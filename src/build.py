@@ -318,7 +318,7 @@ STATS = [
 def task_panel():
     cards = "".join(
         f'<a class="task" href="{href}"><span class="task-ic">{icon(ic, 24)}</span>'
-        f'<span class="task-txt"><strong>{title}</strong><small>{sub}</small></span>'
+        f'<span class="task-txt"><strong>{title.replace("/", "/<wbr>")}</strong><small>{sub}</small></span>'
         f'<span class="task-go">{icon("arrow", 18)}</span></a>'
         for href, ic, title, sub in TASKS
     )
