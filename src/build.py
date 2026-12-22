@@ -15,7 +15,7 @@ PHONE = "718-799-5608"
 PHONE_TEL = "+17187995608"
 EMAIL = "contact@chein-insurance.com"
 # Where form submissions are emailed (via FormSubmit). Empty = preview mode, nothing is sent.
-FORM_TO = "4gershon@gmail.com"
+FORM_TO = "pinchus@chein-insurance.com"
 STREET = "1609 East 29th Street"
 CITY = "Brooklyn, NY 11229"
 PAY_URL = "https://chein-insurance.epaypolicy.com"
@@ -136,7 +136,7 @@ def footer():
   <a href="quote.html" class="mc-main">{icon("chat", 20)}<span>Get a quote</span></a>
   <a href="pay.html">{icon("card", 20)}<span>Pay Online</span></a>
 </nav>
-<script src="assets/site.js"></script>"""
+<script src="assets/site.js?v=20261222"></script>"""
 
 
 def page(filename, title, description, body, active=None, body_class="", extra_css=None):

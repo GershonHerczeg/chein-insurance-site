@@ -23,11 +23,12 @@ document.querySelectorAll('[data-form]').forEach(function (form) {
       if (bad && !firstBad) firstBad = el;
     });
     if (firstBad) { firstBad.focus(); return; }
-    if (form.querySelector('.hp input').value) return; // spam trap
     var btn = form.querySelector('button[type=submit]');
     var done = form.querySelector('.form-done');
     var err = form.querySelector('.form-error');
+    var label = btn.innerHTML;
     function finish(ok) {
+      btn.innerHTML = label;
       (ok ? done : err).hidden = false;
       if (ok) {
         btn.disabled = true;
@@ -38,6 +39,8 @@ document.querySelectorAll('[data-form]').forEach(function (form) {
       }
       (ok ? done : err).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
+    // Spam trap: nothing is sent, but show the "please call us" message in case a browser autofilled it for a real visitor
+    if (form.querySelector('.hp input').value) { finish(false); return; }
     if (!form.getAttribute('action')) { finish(true); return; } // preview mode: nothing is sent
     // Send only the fields the visitor could see (skip the quote form's hidden sections and the spam trap)
     var data = {};
@@ -60,6 +63,7 @@ document.querySelectorAll('[data-form]').forEach(function (form) {
     data._captcha = 'false';
     data['Sent from'] = location.href.split('?')[0];
     btn.disabled = true;
+    btn.textContent = 'Sending…';
     err.hidden = true;
     fetch(form.getAttribute('action'), {
       method: 'POST',
