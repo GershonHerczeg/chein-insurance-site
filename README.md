@@ -58,4 +58,6 @@ python3 src/build.py && python3 src/make_heroku.py
 cd dist && git init -q && git add -A && git commit -qm deploy && git push -f https://git.heroku.com/chein-insur.git HEAD:main
 ```
 
+If `git push` is rejected (git's saved Heroku password belongs to another account), deploy through the Platform API instead: tar `dist/` with `COPYFILE_DISABLE=1`, `POST /apps/chein-insur/sources`, PUT the tarball to `put_url`, then `POST /apps/chein-insur/builds` with the `get_url`. The app uses the `heroku/nodejs` buildpack on the heroku-26 stack.
+
 `make_heroku.py` ships the main site only (no `/option-b/` or `/concepts/`), removes the preview `noindex` tag, adds robots.txt and a sitemap, and redirects the old Django URLs (`/about-us/`, `/quote/`, ...) to the new pages. The old Django site was backed up on 2026-12-22 before the switch; to roll back, run `heroku rollback v58 -a chein-insur`.
