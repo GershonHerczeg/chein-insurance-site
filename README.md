@@ -47,3 +47,15 @@ git revert --no-edit v1-before-upgrades..HEAD && git push
 ## Owner photo
 
 Drop a photo at `assets/img/pinchus-chein.jpg` and run `python3 src/build.py`; the About page will use it instead of the "PC" initials.
+
+## Live site (Heroku)
+
+www.chein-insurance.com is served by the Heroku app `chein-insur` (login 4gershon@gmail.com, billed to Pinchus).
+To deploy:
+
+```sh
+python3 src/build.py && python3 src/make_heroku.py
+cd dist && git init -q && git add -A && git commit -qm deploy && git push -f https://git.heroku.com/chein-insur.git HEAD:main
+```
+
+`make_heroku.py` ships the main site only (no `/option-b/` or `/concepts/`), removes the preview `noindex` tag, adds robots.txt and a sitemap, and redirects the old Django URLs (`/about-us/`, `/quote/`, ...) to the new pages. The old Django site was backed up on 2026-12-22 before the switch; to roll back, run `heroku rollback v58 -a chein-insur`.
